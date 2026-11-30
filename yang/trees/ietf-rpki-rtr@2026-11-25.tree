@@ -1,0 +1,294 @@
+module: ietf-rpki-rtr
+
+  augment /rt:routing/rt:control-plane-protocols
+            /rt:control-plane-protocol:
+    +--rw rpki-rtr
+       +--rw sessions
+          +--rw session* [server-address]
+             +--rw server-address           inet:ip-address
+             +--rw server-port?             inet:port-number
+             +--rw local-address?           union
+             +--rw local-port?              inet:port-number
+             +--rw enabled?                 boolean
+             +--rw preference?              uint32
+             +--rw server-description?      string
+             +--rw reconnect-interval?      uint32
+             +--ro session-state?           enumeration
+             +--rw enable-authentication?   boolean
+             +--rw authentication
+             |  +--rw (option)?
+             |     +--:(md5)
+             |     |  +--rw md5-password?
+             |     |          ianach:crypt-hash
+             |     +--:(ssh)
+             |     |  +--rw client-identity
+             |     |  |  +--rw username?      string
+             |     |  |  +--rw public-key! {client-ident-publickey}?
+             |     |  |  |  +--rw (inline-or-keystore)
+             |     |  |  |     +--:(inline)
+             |     |  |  |     |        {inline-definitions-supported}?
+             |     |  |  |     |  +--rw inline-definition
+             |     |  |  |     |     +--rw public-key-format?
+             |     |  |  |     |     |       identityref
+             |     |  |  |     |     +--rw public-key?
+             |     |  |  |     |     |       binary
+             |     |  |  |     |     +--rw private-key-format?
+             |     |  |  |     |     |       identityref
+             |     |  |  |     |     +--rw (private-key-type)
+             |     |  |  |     |        +--:(cleartext-private-key)
+             |     |  |  |     |        |        {cleartext-private-keys}?
+             |     |  |  |     |        |  +--rw cleartext-private-key?
+             |     |  |  |     |        |          binary
+             |     |  |  |     |        +--:(hidden-private-key)
+             |     |  |  |     |        |        {hidden-private-keys}?
+             |     |  |  |     |        |  +--rw hidden-private-key?
+             |     |  |  |     |        |          empty
+             |     |  |  |     |        +--:(encrypted-private-key)
+             |     |  |  |     |                 {encrypted-private-keys}?
+             |     |  |  |     |           +--rw encrypted-private-key
+             |     |  |  |     |              +--rw encrypted-by
+             |     |  |  |     |              +--rw encrypted-value-format
+             |     |  |  |     |              |       identityref
+             |     |  |  |     |              +--rw encrypted-value
+             |     |  |  |     |                      binary
+             |     |  |  |     +--:(central-keystore)
+             |     |  |  |              {central-keystore-supported,asymmetric-keys}?
+             |     |  |  |        +--rw central-keystore-reference?
+             |     |  |  |                ks:central-asymmetric-key-ref
+             |     |  |  +--rw password! {client-ident-password}?
+             |     |  |  |  +--rw (password-type)
+             |     |  |  |     +--:(cleartext-password)
+             |     |  |  |     |        {cleartext-passwords}?
+             |     |  |  |     |  +--rw cleartext-password?   string
+             |     |  |  |     +--:(encrypted-password)
+             |     |  |  |              {encrypted-passwords}?
+             |     |  |  |        +--rw encrypted-password
+             |     |  |  |           +--rw encrypted-by
+             |     |  |  |           +--rw encrypted-value-format
+             |     |  |  |           |       identityref
+             |     |  |  |           +--rw encrypted-value
+             |     |  |  |                   binary
+             |     |  |  +--rw hostbased! {client-ident-hostbased}?
+             |     |  |  |  +--rw (inline-or-keystore)
+             |     |  |  |     +--:(inline)
+             |     |  |  |     |        {inline-definitions-supported}?
+             |     |  |  |     |  +--rw inline-definition
+             |     |  |  |     |     +--rw public-key-format?
+             |     |  |  |     |     |       identityref
+             |     |  |  |     |     +--rw public-key?
+             |     |  |  |     |     |       binary
+             |     |  |  |     |     +--rw private-key-format?
+             |     |  |  |     |     |       identityref
+             |     |  |  |     |     +--rw (private-key-type)
+             |     |  |  |     |        +--:(cleartext-private-key)
+             |     |  |  |     |        |        {cleartext-private-keys}?
+             |     |  |  |     |        |  +--rw cleartext-private-key?
+             |     |  |  |     |        |          binary
+             |     |  |  |     |        +--:(hidden-private-key)
+             |     |  |  |     |        |        {hidden-private-keys}?
+             |     |  |  |     |        |  +--rw hidden-private-key?
+             |     |  |  |     |        |          empty
+             |     |  |  |     |        +--:(encrypted-private-key)
+             |     |  |  |     |                 {encrypted-private-keys}?
+             |     |  |  |     |           +--rw encrypted-private-key
+             |     |  |  |     |              +--rw encrypted-by
+             |     |  |  |     |              +--rw encrypted-value-format
+             |     |  |  |     |              |       identityref
+             |     |  |  |     |              +--rw encrypted-value
+             |     |  |  |     |                      binary
+             |     |  |  |     +--:(central-keystore)
+             |     |  |  |              {central-keystore-supported,asymmetric-keys}?
+             |     |  |  |        +--rw central-keystore-reference?
+             |     |  |  |                ks:central-asymmetric-key-ref
+             |     |  |  +--rw none?          empty
+             |     |  |  |       {client-ident-none}?
+             |     |  |  +--rw certificate! {sshcmn:ssh-x509-certs}?
+             |     |  |     +--rw (inline-or-keystore)
+             |     |  |        +--:(inline)
+             |     |  |        |        {inline-definitions-supported}?
+             |     |  |        |  +--rw inline-definition
+             |     |  |        |     +--rw public-key-format?
+             |     |  |        |     |       identityref
+             |     |  |        |     +--rw public-key?
+             |     |  |        |     |       binary
+             |     |  |        |     +--rw private-key-format?
+             |     |  |        |     |       identityref
+             |     |  |        |     +--rw (private-key-type)
+             |     |  |        |     |  +--:(cleartext-private-key)
+             |     |  |        |     |  |        {cleartext-private-keys}?
+             |     |  |        |     |  |  +--rw cleartext-private-key?
+             |     |  |        |     |  |          binary
+             |     |  |        |     |  +--:(hidden-private-key)
+             |     |  |        |     |  |        {hidden-private-keys}?
+             |     |  |        |     |  |  +--rw hidden-private-key?
+             |     |  |        |     |  |          empty
+             |     |  |        |     |  +--:(encrypted-private-key)
+             |     |  |        |     |           {encrypted-private-keys}?
+             |     |  |        |     |     +--rw encrypted-private-key
+             |     |  |        |     |        +--rw encrypted-by
+             |     |  |        |     |        +--rw encrypted-value-format
+             |     |  |        |     |        |       identityref
+             |     |  |        |     |        +--rw encrypted-value
+             |     |  |        |     |                binary
+             |     |  |        |     +--rw cert-data?
+             |     |  |        |     |       end-entity-cert-cms
+             |     |  |        |     +---n certificate-expiration
+             |     |  |        |     |       {certificate-expiration-notification}?
+             |     |  |        |     |  +-- expiration-date
+             |     |  |        |     |          yang:date-and-time
+             |     |  |        |     +---x generate-csr
+             |     |  |        |             {csr-generation}?
+             |     |  |        |        +---w input
+             |     |  |        |        |  +---w csr-format
+             |     |  |        |        |  |       identityref
+             |     |  |        |        |  +---w csr-info
+             |     |  |        |        |          csr-info
+             |     |  |        |        +--ro output
+             |     |  |        |           +--ro (csr-type)
+             |     |  |        |              +--:(p10-csr)
+             |     |  |        |                 +--ro p10-csr?
+             |     |  |        |                         p10-csr
+             |     |  |        +--:(central-keystore)
+             |     |  |                 {central-keystore-supported,asymmetric-keys}?
+             |     |  |           +--rw central-keystore-reference
+             |     |  |              +--rw asymmetric-key?
+             |     |  |              |       ks:central-asymmetric-key-ref
+             |     |  |              |       {central-keystore-supported,asymmetric-keys}?
+             |     |  |              +--rw certificate?      leafref
+             |     |  +--rw server-authentication
+             |     |  |  +--rw ssh-host-keys!
+             |     |  |  |  +--rw (inline-or-truststore)
+             |     |  |  |     +--:(inline)
+             |     |  |  |     |        {inline-definitions-supported}?
+             |     |  |  |     |  +--rw inline-definition
+             |     |  |  |     |     +--rw public-key* [name]
+             |     |  |  |     |        +--rw name
+             |     |  |  |     |        |       string
+             |     |  |  |     |        +--rw public-key-format
+             |     |  |  |     |        |       identityref
+             |     |  |  |     |        +--rw public-key
+             |     |  |  |     |                binary
+             |     |  |  |     +--:(central-truststore)
+             |     |  |  |              {central-truststore-supported,public-keys}?
+             |     |  |  |        +--rw central-truststore-reference?
+             |     |  |  |                ts:central-public-key-bag-ref
+             |     |  |  +--rw ca-certs! {sshcmn:ssh-x509-certs}?
+             |     |  |  |  +--rw (inline-or-truststore)
+             |     |  |  |     +--:(inline)
+             |     |  |  |     |        {inline-definitions-supported}?
+             |     |  |  |     |  +--rw inline-definition
+             |     |  |  |     |     +--rw certificate* [name]
+             |     |  |  |     |        +--rw name
+             |     |  |  |     |        |       string
+             |     |  |  |     |        +--rw cert-data
+             |     |  |  |     |        |       trust-anchor-cert-cms
+             |     |  |  |     |        +---n certificate-expiration
+             |     |  |  |     |                {certificate-expiration-notification}?
+             |     |  |  |     |           +-- expiration-date
+             |     |  |  |     |                   yang:date-and-time
+             |     |  |  |     +--:(central-truststore)
+             |     |  |  |              {central-truststore-supported,certificates}?
+             |     |  |  |        +--rw central-truststore-reference?
+             |     |  |  |                ts:central-certificate-bag-ref
+             |     |  |  +--rw ee-certs! {sshcmn:ssh-x509-certs}?
+             |     |  |     +--rw (inline-or-truststore)
+             |     |  |        +--:(inline)
+             |     |  |        |        {inline-definitions-supported}?
+             |     |  |        |  +--rw inline-definition
+             |     |  |        |     +--rw certificate* [name]
+             |     |  |        |        +--rw name
+             |     |  |        |        |       string
+             |     |  |        |        +--rw cert-data
+             |     |  |        |        |       trust-anchor-cert-cms
+             |     |  |        |        +---n certificate-expiration
+             |     |  |        |                {certificate-expiration-notification}?
+             |     |  |        |           +-- expiration-date
+             |     |  |        |                   yang:date-and-time
+             |     |  |        +--:(central-truststore)
+             |     |  |                 {central-truststore-supported,certificates}?
+             |     |  |           +--rw central-truststore-reference?
+             |     |  |                   ts:central-certificate-bag-ref
+             |     |  +--rw transport-params
+             |     |  |       {sshcmn:transport-params}?
+             |     |  |  +--rw host-key
+             |     |  |  |  +--rw host-key-alg*
+             |     |  |  |          ssh-public-key-algorithm
+             |     |  |  +--rw key-exchange
+             |     |  |  |  +--rw key-exchange-alg*
+             |     |  |  |          ssh-key-exchange-algorithm
+             |     |  |  +--rw encryption
+             |     |  |  |  +--rw encryption-alg*
+             |     |  |  |          ssh-encryption-algorithm
+             |     |  |  +--rw mac
+             |     |  |     +--rw mac-alg*   ssh-mac-algorithm
+             |     |  +--rw keepalives! {ssh-client-keepalives}?
+             |     |     +--rw max-wait?       uint16
+             |     |     +--rw max-attempts?   uint8
+             |     +--:(tcp-ao-keychain)
+             |        +--rw keychain-name?
+             |                key-chain:key-chain-ref
+             +--rw vrp-limit
+             |  +--rw max-number?              uint64
+             |  +--rw threshold-percentage?    rt-types:percentage
+             |  +--rw over-threshold-action?   identityref
+             +--rw aspa-limit {aspa}?
+             |  +--rw max-number?              uint64
+             |  +--rw threshold-percentage?    rt-types:percentage
+             |  +--rw over-threshold-action?   identityref
+             +--ro statistics
+             |  +--ro total-vrp-records?    yang:zero-based-counter64
+             |  +--ro ipv4-vrp-records?     yang:zero-based-counter64
+             |  +--ro ipv6-vrp-records?     yang:zero-based-counter64
+             |  +--ro router-key-records?   yang:zero-based-counter64
+             |  |       {router-key}?
+             |  +--ro aspa-records?         yang:zero-based-counter64
+             |  |       {aspa}?
+             |  +--ro in-total-messages?    yang:zero-based-counter64
+             |  +--ro out-total-messages?   yang:zero-based-counter64
+             |  +--ro discontinuity-time?   yang:date-and-time
+             +--ro connection-data
+             |  +--ro flaps?                   uint32
+             |  +--ro last-session-up-down?    yang:date-and-time
+             |  +--ro last-update-sync?        yang:date-and-time
+             |  +--ro last-full-sync?          yang:date-and-time
+             |  +--ro last-serial-query?       yang:date-and-time
+             |  +--ro last-reset-query?        yang:date-and-time
+             |  +--ro last-eod-received?       yang:date-and-time
+             |  +--ro last-config-change?      yang:date-and-time
+             |  +--ro last-error?              yang:date-and-time
+             |  +--ro last-connection-error?   yang:date-and-time
+             |  +--ro last-connection?         yang:date-and-time
+             |  +--ro error-reason?            string
+             +--rw protocol-data
+             |  +--rw preferred-protocol-version?   uint8
+             |  +--rw refresh-interval?             uint32
+             |  +--rw retry-interval?               uint32
+             |  +--rw expire-interval?              uint32
+             |  +--rw hold-interval?                uint32
+             |  +--ro protocol-version?             uint8
+             |  +--ro refresh-time?
+             |  |       yang:date-and-time
+             |  +--ro response-time?
+             |  |       yang:date-and-time
+             |  +--ro record-lifetime?
+             |  |       yang:date-and-time
+             |  +--ro hold-time?
+             |  |       yang:date-and-time
+             |  +--ro session-id?                   uint16
+             |  +--ro serial-full?                  uint32
+             |  +--ro serial-incremental?           uint32
+             +--ro pdu-counters
+             |  +--ro pdu-counter* [pdu]
+             |  |  +--ro pdu        rpki-pdu:rpki-pdu-type
+             |  |  +--ro counter?   yang:zero-based-counter64
+             |  +--ro discontinuity-time?   yang:date-and-time
+             +--ro error-pdu-counters
+                +--ro error-pdu-counter* [error]
+                |  +--ro error      rpki-error:rpki-error-type
+                |  +--ro counter?   yang:zero-based-counter64
+                +--ro discontinuity-time?   yang:date-and-time
+
+  grouping records-limit:
+    +-- max-number?              uint64
+    +-- threshold-percentage?    rt-types:percentage
+    +-- over-threshold-action?   identityref
