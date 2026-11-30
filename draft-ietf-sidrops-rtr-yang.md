@@ -3,14 +3,14 @@ title: "A YANG Data Model for Resource Public Key Infrastructure (RPKI) to Route
 abbrev: "YANG Data Model for RTR"
 category: std
 
-docname: draft-ietf-sidrops-rtr-yang-latest
+docname: draft-ietf-sidrops-rtr-yang-14
 submissiontype: IETF
 number:
 date:
 consensus: true
 v: 3
-area: "Operations and Management"
-workgroup: "SIDR Operations"
+area: ops
+workgroup: SIDROPS Working Group
 keyword:
  - YANG
  - RPKI
@@ -887,13 +887,13 @@ module ietf-rpki-rtr {
       units "percent";
       description
         "Specifies the threshold percentage for record maximum
-         number.
-
+         number. 
+         
          When the number of records of the corresponding type
          received from the RPKI cache server reaches this
          percentage of 'max-number', the action configured in
          'over-threshold-action' is applied.
-
+         
          If this leaf is not configured, the record count
          threshold is not applied and only 'max-number' is
          enforced.";
@@ -963,7 +963,7 @@ module ietf-rpki-rtr {
                the connection to the RPKI cache server. This may be
                expressed as either an IP address or reference to the
                name of an interface.
-
+               
                The local address must belong to the same address
                family as the 'server-address' leaf (both IPv4 or
                both IPv6).  A mismatch between the two address
@@ -978,7 +978,7 @@ module ietf-rpki-rtr {
             description
               "The local port number for the connection to the RPKI
                cache server.
-
+               
                If this leaf is not configured, no default value
                is assumed: the implementation lets the local
                transport stack select an ephemeral source port
@@ -1013,7 +1013,7 @@ module ietf-rpki-rtr {
             units "minutes";
             description
               "Time interval for the reconnection timer.
-
+              
                The value range '1..30000' is defined by this
                module, not by the RTR protocol itself. The
                reconnection timer is related to the retry
@@ -1051,7 +1051,7 @@ module ietf-rpki-rtr {
             config false;
             description
               "The session state.
-
+               
                These states are defined by this module, and are
                not enumerated in the RTR protocol specification
                itself. Their semantics correspond to the RTR
@@ -1200,7 +1200,7 @@ module ietf-rpki-rtr {
             description
               "State information relating to the connection
                with the RPKI cache server.
-
+               
                These timestamps in this container can be correlated
                with the 'refresh-interval' and 'expire-interval' in
                the 'protocol-data' container to detect anomalies:
@@ -1368,7 +1368,7 @@ module ietf-rpki-rtr {
                  configured, implementations should choose a value
                  that is at least twice the configured
                  refresh-interval.
-
+                 
                  The rule that the hold-interval MUST be at least
                  twice the refresh-interval is defined by this
                  module, not by the RTR protocol itself. The
@@ -2029,7 +2029,7 @@ module ietf-rpki-table {
                 description
                   "The maximum length of a more-specific IPv4 prefix
                    that is still covered by this Validated ROA
-                   Payload, i.e. the upper bound of the
+                   Payload, i.e. the upper bound of the 
                    prefix-length range '[prefix-length .. max-len]'
                    used for origin validation.
 
@@ -2360,7 +2360,7 @@ This YANG module mirrors the IANA "rpki-rtr-error" registry ({{IANA-RPKI-ERROR}}
   "RFC ZZZZ" must be replaced by the publication version of
   [I-D.ietf-sidrops-8210bis]. This note is to be removed after
   the publication of [I-D.ietf-sidrops-8210bis].
-
+      
 ~~~
 
 ~~~ yang
@@ -2486,7 +2486,7 @@ module iana-rpki-error {
        Values 0-8 are assigned by IANA (RFC 6810 / RFC 8210). Values
        9-13 are assigned by RFC ZZZZ and are not yet
        registered in the IANA registry.
-
+       
        Unassigned and reserved numbers are intentionally omitted.";
   }
 }
