@@ -1,14 +1,47 @@
-{
-  "ietf-yang-library:modules-state": {
-    "module-set-id": "",
-    "module": [
-      {
-        "name": "ietf-test",
-        "namespace": "urn:ietf:params:xml:ns:yang:ietf-test",
-        "revision": "",
-        "conformance-type": "implement",
-        "feature": []		  
-      }
-    ]
-  }
-}
+   {
+     "ietf-rpki-table:vrp-tables": {
+       "vrp-table": [
+         {
+           "name": "cache1",
+           "ipv4": {
+             "vrps": {
+               "vrp": [
+                 {
+                   "prefix": "192.0.2.0/24",
+                   "max-len": 24,
+                   "asn": 64496,
+                   "source": "192.0.2.1"
+                 },
+                 {
+                   "prefix": "198.51.100.0/24",
+                   "max-len": 25,
+                   "asn": 64497,
+                   "source": "192.0.2.1"
+                 }
+               ]
+             },
+             "total-records": 2,
+             "records-added": 5,
+             "records-deleted": 3,
+             "discontinuity-time": "2026-06-01T00:00:00Z"
+           },
+           "ipv6": {
+             "vrps": {
+               "vrp": [
+                 {
+                   "prefix": "2001:db8:100::/48",
+                   "max-len": 48,
+                   "asn": 65536,
+                   "source": "2001:db8::1"
+                 }
+               ]
+             },
+             "total-records": 1,
+             "records-added": 1,
+             "records-deleted": 0,
+             "discontinuity-time": "2026-06-01T00:00:00Z"
+           }
+         }
+       ]
+     }
+   }
