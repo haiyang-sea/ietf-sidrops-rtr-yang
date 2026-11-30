@@ -3,7 +3,7 @@ title: "A YANG Data Model for Resource Public Key Infrastructure (RPKI) to Route
 abbrev: "YANG Data Model for RTR"
 category: std
 
-docname: draft-ietf-sidrops-rtr-yang-14
+docname: draft-ietf-sidrops-rtr-yang-latest
 submissiontype: IETF
 number:
 date:
