@@ -41,18 +41,18 @@ module: ietf-rpki-table
        +--ro aspa-table* [name]
           +--ro name                         string
           +--ro ccr-aspapayloadstate-hash?   ccr-hash {rpki-rtr:ccr}?
-          +--ro aspas* [customer-asn]
+          +--ro aspa* [customer-asn]
              +--ro customer-asn      inet:as-number
              +--ro server-address?   inet:ip-address
-             +--ro provider-asns* [provider-asn]
-                +--ro provider-asn    inet:as-number
+             +--ro provider-asn* [asn]
+                +--ro asn    inet:as-number
 
   grouping aspa-overall-records:
-    +-- aspas* [customer-asn]
+    +-- aspa* [customer-asn]
        +-- customer-asn      inet:as-number
        +-- server-address?   inet:ip-address
-       +-- provider-asns* [provider-asn]
-          +-- provider-asn    inet:as-number
+       +-- provider-asn* [asn]
+          +-- asn    inet:as-number
   grouping vrp-record-counters:
     +-- total-records?        yang:gauge32
     +-- records-added?        yang:counter64
