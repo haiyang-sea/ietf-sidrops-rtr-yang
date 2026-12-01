@@ -1,4 +1,3 @@
-
 module ietf-rpki-rtr {
   yang-version 1.1;
   namespace "urn:ietf:params:xml:ns:yang:ietf-rpki-rtr";
@@ -112,6 +111,35 @@ module ietf-rpki-rtr {
                  Infrastructure (RPKI) to Router Protocol";
   }
 
+  feature router-key {
+    description
+      "The implementation supports Router Key records received
+       from the RPKI cache server.";
+    reference
+      "RFC 8210: The Resource Public Key Infrastructure
+                 (RPKI) to Router Protocol, Version 1";
+  }
+
+  feature aspa {
+    description
+      "The implementation supports Autonomous System Provider
+       Authorization (ASPA) records received from the
+       RPKI cache server.";
+    reference
+      "RFC ZZZZ: The Resource Public Key Infrastructure
+                 (RPKI) to Router Protocol, Version 2";
+  }
+
+  feature ccr {
+    description
+      "The implementation supports Canonical Cache Representation
+       (CCR) state hashing for records received from the RPKI
+       cache server.";
+    reference
+      "RFC YYYY: A Profile for Resource Public Key Infrastructure
+                 (RPKI) Canonical Cache Representation (CCR)";
+  }
+
   identity rpki-rtr {
     base rt:routing-protocol;
     description
@@ -148,7 +176,7 @@ module ietf-rpki-rtr {
   identity reconnect {
     base over-threshold-action;
     description
-      "Disconnects from the RPKI cache server, and tries to
+      "Disconnects from the RPKI cache server and tries to
        reconnect after the reconnection timer expires.";
   }
 
@@ -156,35 +184,6 @@ module ietf-rpki-rtr {
     base over-threshold-action;
     description
       "Disconnects from the RPKI cache server forever.";
-  }
-
-  feature router-key {
-    description
-      "The device supports Router Key records received
-       from the RPKI cache server.";
-    reference
-      "RFC 8210: The Resource Public Key Infrastructure
-                 (RPKI) to Router Protocol, Version 1";
-  }
-
-  feature aspa {
-    description
-      "The device supports Autonomous System Provider
-       Authorization (ASPA) records received from the
-       RPKI cache server.";
-    reference
-      "RFC ZZZZ: The Resource Public Key Infrastructure
-                 (RPKI) to Router Protocol, Version 2";
-  }
-
-  feature ccr {
-    description
-      "The device supports Canonical Cache Representation (CCR)
-       state hashing for records received from the RPKI cache
-       server.";
-    reference
-      "RFC YYYY: A Profile for Resource Public Key Infrastructure
-                 (RPKI) Canonical Cache Representation (CCR)";
   }
 
   grouping records-limit {
@@ -202,13 +201,13 @@ module ietf-rpki-rtr {
       units "percent";
       description
         "Specifies the threshold percentage for record maximum
-         number. 
-         
+         number.
+
          When the number of records of the corresponding type
          received from the RPKI cache server reaches this
          percentage of 'max-number', the action configured in
          'over-threshold-action' is applied.
-         
+
          If this leaf is not configured, the record count
          threshold is not applied and only 'max-number' is
          enforced.";
@@ -235,14 +234,14 @@ module ietf-rpki-rtr {
 
   augment "/rt:routing/rt:control-plane-protocols/"
         + "rt:control-plane-protocol" {
-    when "derived-from-or-self(rt:type, 'rpki-rtr')" {
+    when "derived-from-or-self(rt:type, 'rpki-rtr:rpki-rtr')" {
       description
         "This augmentation is valid for a routing protocol
          instance of RTR.";
     }
     description
-      "RTR protocol augmentation of ietf-routing module
-       control-plane-protocol.";
+      "RTR protocol augmentation of the 'ietf-routing' module
+       control plane protocol.";
     container rpki-rtr {
       description
         "Data nodes for the RTR protocol.";
@@ -278,7 +277,7 @@ module ietf-rpki-rtr {
                the connection to the RPKI cache server. This may be
                expressed as either an IP address or reference to the
                name of an interface.
-               
+
                The local address must belong to the same address
                family as the 'server-address' leaf (both IPv4 or
                both IPv6).  A mismatch between the two address
@@ -293,7 +292,7 @@ module ietf-rpki-rtr {
             description
               "The local port number for the connection to the RPKI
                cache server.
-               
+
                If this leaf is not configured, no default value
                is assumed: the implementation lets the local
                transport stack select an ephemeral source port
@@ -303,7 +302,8 @@ module ietf-rpki-rtr {
             type boolean;
             default "true";
             description
-              "Whether the RPKI cache server is enabled.";
+              "Whether the RPKI cache server is enabled (when set
+               to 'true') or disabled (when set to 'false').";
           }
           leaf preference {
             type uint32;
@@ -328,12 +328,11 @@ module ietf-rpki-rtr {
             units "minutes";
             description
               "Time interval for the reconnection timer.
-              
+
                The value range '1..30000' is defined by this
                module, not by the RTR protocol itself. The
                reconnection timer is related to the retry
-               behavior of the RTR protocol; see RFC 8210,
-               Section 6.";
+               behavior of the RTR protocol.";
             reference
               "RFC 8210: The Resource Public Key Infrastructure
                          (RPKI) to Router Protocol, Version 1,
@@ -366,8 +365,7 @@ module ietf-rpki-rtr {
             config false;
             description
               "The session state.
-               
-               These states are defined by this module, and are
+               These states are defined by this module and are
                not enumerated in the RTR protocol specification
                itself. Their semantics correspond to the RTR
                protocol sequences (start/restart, incremental
@@ -383,14 +381,14 @@ module ietf-rpki-rtr {
             default "false";
             description
               "Specifies whether the session is secured. It is
-               enabled when set to true, and disabled when set to
-               false.
+               enabled when set to 'true' and disabled when set to
+               'false'.
 
                Authentication is disabled by default because there
                is no single transport that provides authentication
                and integrity protection on all platforms, so the
                protocol requires unprotected transport to be
-               implemented. See RFC 8210, Section 9.";
+               implemented.";
             reference
               "RFC 8210: The Resource Public Key Infrastructure
                          (RPKI) to Router Protocol, Version 1,
@@ -515,7 +513,7 @@ module ietf-rpki-rtr {
             description
               "State information relating to the connection
                with the RPKI cache server.
-               
+
                These timestamps in this container can be correlated
                with the 'refresh-interval' and 'expire-interval' in
                the 'protocol-data' container to detect anomalies:
@@ -683,8 +681,8 @@ module ietf-rpki-rtr {
                  configured, implementations should choose a value
                  that is at least twice the configured
                  refresh-interval.
-                 
-                 The rule that the hold-interval MUST be at least
+
+                 The rule that the hold-interval must be at least
                  twice the refresh-interval is defined by this
                  module, not by the RTR protocol itself. The
                  notion of tearing down a session that is no

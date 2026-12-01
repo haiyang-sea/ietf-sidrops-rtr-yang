@@ -1,4 +1,3 @@
-
 module iana-rpki-pdu {
   yang-version 1.1;
   namespace "urn:ietf:params:xml:ns:yang:iana-rpki-pdu";
@@ -35,7 +34,7 @@ module iana-rpki-pdu {
      at the YANG Parameters registry group
      (https://www.iana.org/assignments/yang-parameters).
 
-     The initial version of this YANG module is part of RFC XXXX;
+     The initial version of this YANG module is created by RFC XXXX;
      see the RFC itself for full legal notices.
 
      The latest version of this YANG module is available at
@@ -56,48 +55,48 @@ module iana-rpki-pdu {
     type enumeration {
       enum serial-notify {
         value 0;
-        description "Serial Notify (PDU Type 0).";
+        description "Serial Notify.";
       }
       enum serial-query {
         value 1;
-        description "Serial Query (PDU Type 1).";
+        description "Serial Query.";
       }
       enum reset-query {
         value 2;
-        description "Reset Query (PDU Type 2).";
+        description "Reset Query.";
       }
       enum cache-response {
         value 3;
-        description "Cache Response (PDU Type 3).";
+        description "Cache Response.";
       }
       enum ipv4-prefix {
         value 4;
-        description "IPv4 Prefix (PDU Type 4).";
+        description "IPv4 Prefix.";
       }
       enum ipv6-prefix {
         value 6;
-        description "IPv6 Prefix (PDU Type 6).";
+        description "IPv6 Prefix.";
       }
       enum end-of-data {
         value 7;
-        description "End of Data (PDU Type 7).";
+        description "End of Data.";
       }
       enum cache-reset {
         value 8;
-        description "Cache Reset (PDU Type 8).";
+        description "Cache Reset.";
       }
       enum router-key {
         value 9;
-        description "Router Key (PDU Type 9).";
+        description "Router Key.";
       }
       enum error-report {
         value 10;
         description
-          "Error Report (PDU Type 10).";
+          "Error Report.";
       }
       enum aspa {
         value 11;
-        description "ASPA (PDU Type 11).";
+        description "ASPA.";
       }
     }
     description

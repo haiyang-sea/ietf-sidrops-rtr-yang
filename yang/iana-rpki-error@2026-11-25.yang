@@ -1,4 +1,3 @@
-
 module iana-rpki-error {
   yang-version 1.1;
   namespace "urn:ietf:params:xml:ns:yang:iana-rpki-error";
@@ -36,7 +35,7 @@ module iana-rpki-error {
      at the YANG Parameters registry group
      (https://www.iana.org/assignments/yang-parameters).
 
-     The initial version of this YANG module is part of RFC XXXX;
+     The initial version of this YANG module is created by RFC XXXX;
      see the RFC itself for full legal notices.
 
      The latest version of this YANG module is available at
@@ -57,60 +56,60 @@ module iana-rpki-error {
     type enumeration {
       enum corrupt-data {
         value 0;
-        description "Corrupt Data (Error Code 0).";
+        description "Corrupt Data.";
       }
       enum internal-error {
         value 1;
-        description "Internal Error (Error Code 1).";
+        description "Internal Error.";
       }
       enum no-data-available {
         value 2;
-        description "No Data Available (Error Code 2).";
+        description "No Data Available.";
       }
       enum invalid-request {
         value 3;
-        description "Invalid Request (Error Code 3).";
+        description "Invalid Request.";
       }
       enum unsupported-protocol-version {
         value 4;
-        description "Unsupported Protocol Version (Error Code 4).";
+        description "Unsupported Protocol Version.";
       }
       enum unsupported-pdu-type {
         value 5;
-        description "Unsupported PDU Type (Error Code 5).";
+        description "Unsupported PDU Type.";
       }
       enum withdrawal-unknown-record {
         value 6;
-        description "Withdrawal of Unknown Record (Error Code 6).";
+        description "Withdrawal of Unknown Record.";
       }
       enum duplicate-announcement-received {
         value 7;
         description
-          "Duplicate Announcement Received (Error Code 7).";
+          "Duplicate Announcement Received.";
       }
       enum unexpected-protocol-version {
         value 8;
-        description "Unexpected Protocol Version (Error Code 8).";
+        description "Unexpected Protocol Version.";
       }
       enum aspa-provider-list-error {
         value 9;
-        description "ASPA Provider List Error (Error Code 9).";
+        description "ASPA Provider List Error.";
       }
       enum transport-failure {
         value 10;
-        description "Transport Failure (Error Code 10).";
+        description "Transport Failure.";
       }
       enum ordering-error {
         value 11;
-        description "Ordering Error (Error Code 11).";
+        description "Ordering Error.";
       }
       enum cache-restart {
         value 12;
-        description "Cache Restart (Error Code 12).";
+        description "Cache Restart.";
       }
       enum cache-shutdown {
         value 13;
-        description "Cache Shutdown (Error Code 13).";
+        description "Cache Shutdown.";
       }
     }
     description
@@ -121,7 +120,7 @@ module iana-rpki-error {
        Values 0-8 are assigned by IANA (RFC 6810 / RFC 8210). Values
        9-13 are assigned by RFC ZZZZ and are not yet
        registered in the IANA registry.
-       
+
        Unassigned and reserved numbers are intentionally omitted.";
   }
 }
