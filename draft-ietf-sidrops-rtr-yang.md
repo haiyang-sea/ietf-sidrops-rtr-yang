@@ -3,14 +3,14 @@ title: "A YANG Data Model for Resource Public Key Infrastructure (RPKI) to Route
 abbrev: "YANG Data Model for RTR"
 category: std
 
-docname: draft-ietf-sidrops-rtr-yang-14
+docname: draft-ietf-sidrops-rtr-yang-latest
 submissiontype: IETF
 number:
 date:
 consensus: true
 v: 3
-area: ops
-workgroup: SIDROPS Working Group
+area: "Operations and Management"
+workgroup: "SIDR Operations"
 keyword:
  - YANG
  - RPKI
@@ -239,9 +239,9 @@ The "ietf-rpki-rtr" YANG module provides the methods for managing RTR protocol. 
 
 The "ietf-rpki-table" YANG module provides the methods for managing records of RTR protocol and the corresponding state hash, which is a hash value used in the Canonical Cache Representation (CCR) content {{I-D.ietf-sidrops-rpki-ccr}}. It includes:
 
-- Validated ROA Payload (VRP) records.
-- Router Key records.
-- ASPA records.
+- Validated ROA Payload (VRP) records,
+- Router Key records,
+- ASPA records, and
 - CCR state hash, which is optional and is used to verify the integrity and consistency of RPKI data originating from the RPKI cache.
 
 The IANA-maintained "iana-rpki-pdu" YANG module exposes the IANA "rpki-rtr-pdu" registry ({{IANA-RPKI-PDU}}) as the enumeration type "rpki-pdu-type". It is imported by "ietf-rpki-rtr", which uses "rpki-pdu-type" as the key of the "pdu-counter" list inside the "pdu-counters" container.
@@ -2267,9 +2267,7 @@ These timestamps in the 'connection-data' container can be compared against the 
 
 This section is modeled after the template described in {{Section 3.7.1 of RFC9907}}.
 
-The "ietf-rpki-rtr", "ietf-rpki-table", "iana-rpki-pdu", and "iana-rpki-error" YANG modules define a data model that is designed to be accessed via YANG-based management protocols, such as Network Configuration Protocol (NETCONF) {{RFC6241}} and RESTCONF {{RFC8040}}. These YANG-based management protocols (1) have to use a secure transport layer (e.g., Secure Shell (SSH) {{RFC4252}}, TLS {{RFC9846}}, and QUIC {{RFC9000}}) and (2) have to use mutual authentication.
-
-The "ietf-rpki-rtr" module supports MD5 to accommodate the installed router base. MD5 suffers from the security weaknesses discussed in {{Section 2 of RFC6151}} and {{Section 2.1 of RFC6952}}.
+The "ietf-rpki-rtr", "ietf-rpki-table", "iana-rpki-pdu", and "iana-rpki-error" YANG modules define a data model that is designed to be accessed via YANG-based management protocols, such as Network Configuration Protocol (NETCONF) {{RFC6241}} and RESTCONF {{RFC8040}}. These YANG-based management protocols (1) have to use a secure transport layer (e.g., Secure Shell (SSH) {{?RFC4253}}, TLS {{RFC9846}}, and QUIC {{RFC9000}}) and (2) have to use mutual authentication (e.g., for SSH, the SSH Authentication Protocol {{RFC4252}}).
 
 The Network Configuration Access Control Model (NACM) {{RFC8341}} provides the means to restrict access for particular NETCONF or RESTCONF users to a preconfigured subset of all available NETCONF or RESTCONF protocol operations and content.
 
@@ -2398,6 +2396,8 @@ There are no particularly sensitive RPC or action operations.
 
 This YANG modules use groupings from other YANG modules that define nodes that may be considered sensitive or vulnerable in network environments; the 'authentication' choice reuses 'ssh-client-grouping' {{RFC9644}} and key chains {{RFC8177}}. Refer to the Security Considerations of {{RFC9644}} and {{RFC8177}}.
 
+The "ietf-rpki-rtr" module supports MD5 to accommodate the installed router base. MD5 suffers from the security weaknesses discussed in {{Section 2 of RFC6151}} and {{Section 2.1 of RFC6952}}.
+
 # IANA Considerations
 {: #iana-considerations}
 
@@ -2452,13 +2452,13 @@ IANA is requested to register the following YANG modules in the "YANG Module Nam
    Reference: RFC XXXX
 ~~~
 
-## IANA-Maintained YANG Module Maintenance
+## IANA-Maintained YANG Modules Maintenance
 {: #iana-module-maintenance}
 
 ### PDU Type YANG Module
 {: #iana-pdu-type-module-maintenance}
 
-This document defines the initial version of the IANA-maintained "iana-rpki-pdu" YANG module. The most recent version of the YANG module is available from the "YANG Parameters" registry group ({{IANA-YANG-PARAMETERS}}).
+This document defines the initial version of the IANA-maintained "iana-rpki-pdu" YANG module. The most recent version of the YANG module is available from the "YANG Parameters" registry group {{IANA-YANG-PARAMETERS}}.
 
 IANA is requested to add this note to the "iana-rpki-pdu" entry in the "YANG Module Names" registry:
 
@@ -2490,15 +2490,6 @@ When a value is added to the "rpki-rtr-error" registry, a new "enum" statement m
 - "value": Contains the decimal value of the IANA-assigned value.
 - "status": Is included only if a registration has been deprecated or obsoleted. IANA "deprecated" maps to YANG status "deprecated", and IANA "obsolete" maps to YANG status "obsolete".
 - "description": Replicates the description from the registry.
-
-# Acknowledgments
-{: #acknowledgments}
-
-The authors would like to thank Job Snijders, Santosh Kolenchery, Ebben Xavier Aries, Tapasee Ratna Goutam, and Haiyang Zhang for their review and discussion of this document.
-
-Thanks to Per Andersson for the Yangdoctors Early review.
-
-Thanks to Mohamed Boucadair for the AD review.
 
 --- back
 
@@ -2922,7 +2913,7 @@ module: ietf-rpki-table
 
 This appendix provides a few non-exhaustive usage examples for the YANG modules defined in this document. The examples use IP addresses, prefixes, and Autonomous System Numbers reserved for documentation purposes ({{RFC5737}}, {{RFC3849}}, and {{RFC5398}}, respectively) and therefore MUST NOT be used in production deployments.
 
-Some long lines in the XML examples are folded as specified in {{RFC8792}}.
+Some long lines in the XML examples are folded as specified in {{Section 8 of RFC8792}}.
 
 ## RTR Session Configuration
 {: #example-rtr-session-config}
@@ -2931,6 +2922,7 @@ The following example shows a minimal configuration for a single RTR session tow
 
 ~~~ xml
 ========== NOTE: '\\' line wrapping per RFC 8792 ==========
+
 <routing xmlns="urn:ietf:params:xml:ns:yang:ietf-routing">
   <control-plane-protocols>
     <control-plane-protocol>
@@ -3049,3 +3041,12 @@ The following example shows an XML snippet of the state data for an ASPA table, 
 </data>
 ~~~
 {: sourcecode-markers="false" sourcecode-name="aspa-table-state.xml"}
+
+# Acknowledgments
+{:numbered="false"}
+
+The authors would like to thank Job Snijders, Santosh Kolenchery, Ebben Xavier Aries, Tapasee Ratna Goutam, and Haiyang Zhang for their review and discussion of this document.
+
+Thanks to Per Andersson for the Yangdoctors Early review.
+
+Thanks to Mohamed Boucadair for the AD review.
