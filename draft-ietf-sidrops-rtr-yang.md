@@ -9,8 +9,8 @@ number:
 date:
 consensus: true
 v: 3
-area: ops
-workgroup: SIDROPS Working Group
+area: "Operations and Management"
+workgroup: "SIDR Operations"
 keyword:
  - YANG
  - RPKI
