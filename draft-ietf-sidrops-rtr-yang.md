@@ -3,14 +3,14 @@ title: "A YANG Data Model for Resource Public Key Infrastructure (RPKI) to Route
 abbrev: "YANG Data Model for RTR"
 category: std
 
-docname: draft-ietf-sidrops-rtr-yang-latest
+docname: draft-ietf-sidrops-rtr-yang-14
 submissiontype: IETF
 number:
 date:
 consensus: true
 v: 3
-area: "Operations and Management"
-workgroup: "SIDR Operations"
+area: ops
+workgroup: SIDROPS Working Group
 keyword:
  - YANG
  - RPKI
@@ -146,8 +146,8 @@ normative:
     title: "Common YANG Data Types"
     target: https://www.rfc-editor.org/info/rfc9911
     author:
-      - ins: J. Schowalder
-        name: "Jürgen Schowalder"
+      - ins: J. Schoenwaelder
+        name: "Juergen Schoenwaelder"
         role: "editor"
     date: December 2025
     seriesinfo:
@@ -174,6 +174,7 @@ informative:
     date: 2026
   RFC3849:
   RFC4252:
+  RFC4253:
   RFC5398:
   RFC5737:
   RFC6151:
@@ -2267,7 +2268,7 @@ These timestamps in the 'connection-data' container can be compared against the 
 
 This section is modeled after the template described in {{Section 3.7.1 of RFC9907}}.
 
-The "ietf-rpki-rtr", "ietf-rpki-table", "iana-rpki-pdu", and "iana-rpki-error" YANG modules define a data model that is designed to be accessed via YANG-based management protocols, such as Network Configuration Protocol (NETCONF) {{RFC6241}} and RESTCONF {{RFC8040}}. These YANG-based management protocols (1) have to use a secure transport layer (e.g., Secure Shell (SSH) {{?RFC4253}}, TLS {{RFC9846}}, and QUIC {{RFC9000}}) and (2) have to use mutual authentication (e.g., for SSH, the SSH Authentication Protocol {{RFC4252}}).
+The "ietf-rpki-rtr", "ietf-rpki-table", "iana-rpki-pdu", and "iana-rpki-error" YANG modules define a data model that is designed to be accessed via YANG-based management protocols, such as Network Configuration Protocol (NETCONF) {{RFC6241}} and RESTCONF {{RFC8040}}. These YANG-based management protocols (1) have to use a secure transport layer (e.g., Secure Shell (SSH) {{RFC4253}}, TLS {{RFC9846}}, and QUIC {{RFC9000}}) and (2) have to use mutual authentication (e.g., for SSH, the SSH Authentication Protocol {{RFC4252}}).
 
 The Network Configuration Access Control Model (NACM) {{RFC8341}} provides the means to restrict access for particular NETCONF or RESTCONF users to a preconfigured subset of all available NETCONF or RESTCONF protocol operations and content.
 
@@ -2394,7 +2395,7 @@ rt:routing/rpki-table:aspa-tables/rpki-table:aspa-table
 
 There are no particularly sensitive RPC or action operations.
 
-This YANG modules use groupings from other YANG modules that define nodes that may be considered sensitive or vulnerable in network environments; the 'authentication' choice reuses 'ssh-client-grouping' {{RFC9644}} and key chains {{RFC8177}}. Refer to the Security Considerations of {{RFC9644}} and {{RFC8177}}.
+These YANG modules use groupings from other YANG modules that define nodes that may be considered sensitive or vulnerable in network environments; the 'authentication' choice reuses 'ssh-client-grouping' {{RFC9644}} and key chains {{RFC8177}}. Refer to the Security Considerations of {{RFC9644}} and {{RFC8177}}.
 
 The "ietf-rpki-rtr" module supports MD5 to accommodate the installed router base. MD5 suffers from the security weaknesses discussed in {{Section 2 of RFC6151}} and {{Section 2.1 of RFC6952}}.
 
@@ -2476,7 +2477,7 @@ When a value is added to the "rpki-rtr-pdu" registry, a new "enum" statement mus
 ### Error Type YANG Module
 {: #iana-error-type-module-maintenance}
 
-This document defines the initial version of the IANA-maintained "iana-rpki-error" YANG module. The most recent version of the YANG module is available from the "YANG Parameters" registry group ({{IANA-YANG-PARAMETERS}}).
+This document defines the initial version of the IANA-maintained "iana-rpki-error" YANG module. The most recent version of the YANG module is available from the "YANG Parameters" registry group {{IANA-YANG-PARAMETERS}}.
 
 IANA is requested to add this note to the "iana-rpki-error" entry in the "YANG Module Names" registry:
 
