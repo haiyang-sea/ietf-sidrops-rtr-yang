@@ -32,25 +32,25 @@ module: ietf-rpki-table
     |     +--ro name                       string
     |     +--ro ccr-routerkeystate-hash?   ccr-hash {rpki-rtr:ccr}?
     |     +--ro router-keys
-    |        +--ro router-key* [ski asn key server-address]
-    |           +--ro ski               subject-key-id
-    |           +--ro asn               inet:as-number
-    |           +--ro key               binary
-    |           +--ro server-address    inet:ip-address
+    |        +--ro router-key* [ski asn key source]
+    |           +--ro ski       subject-key-id
+    |           +--ro asn       inet:as-number
+    |           +--ro key       binary
+    |           +--ro source    union
     +--ro aspa-tables {rpki-rtr:aspa}?
        +--ro aspa-table* [name]
           +--ro name                         string
           +--ro ccr-aspapayloadstate-hash?   ccr-hash {rpki-rtr:ccr}?
-          +--ro aspa* [customer-asn]
-             +--ro customer-asn      inet:as-number
-             +--ro server-address?   inet:ip-address
+          +--ro aspa* [customer-asn source]
+             +--ro customer-asn    inet:as-number
+             +--ro source          union
              +--ro provider-asn* [asn]
                 +--ro asn    inet:as-number
 
   grouping aspa-overall-records:
-    +-- aspa* [customer-asn]
-       +-- customer-asn      inet:as-number
-       +-- server-address?   inet:ip-address
+    +-- aspa* [customer-asn source]
+       +-- customer-asn    inet:as-number
+       +-- source          union
        +-- provider-asn* [asn]
           +-- asn    inet:as-number
   grouping vrp-record-counters:
