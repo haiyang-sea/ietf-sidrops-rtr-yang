@@ -88,7 +88,7 @@ contributor:
 normative:
   I-D.ietf-sidrops-8210bis:
     title: "The Resource Public Key Infrastructure (RPKI) to Router Protocol, Version 2"
-    target: https://datatracker.ietf.org/doc/html/draft-ietf-sidrops-8210bis-29
+    target: https://datatracker.ietf.org/doc/html/draft-ietf-sidrops-8210bis-31
     author:
       - ins: R. Bush
         name: "Randy Bush"
@@ -101,7 +101,7 @@ normative:
         org: APNIC
     date: November 2026
     seriesinfo:
-      Internet-Draft: draft-ietf-sidrops-8210bis-29
+      Internet-Draft: draft-ietf-sidrops-8210bis-31
   I-D.ietf-sidrops-rpki-ccr:
     title: "A Profile for Resource Public Key Infrastructure (RPKI) Canonical Cache Representation (CCR)"
     target: https://datatracker.ietf.org/doc/html/draft-ietf-sidrops-rpki-ccr-11
@@ -273,8 +273,9 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-address]
-             +--rw server-address           inet:ip-address
+          +--rw session* [server-name]
+             +--rw server-name              string
+             +--rw server-address?          union
              +--rw server-port?             inet:port-number
              +--rw local-address?           union
              +--rw local-port?              inet:port-number
@@ -316,8 +317,9 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-address]
-             +--rw server-address           inet:ip-address
+          +--rw session* [server-name]
+             +--rw server-name              string
+             +--rw server-address?          union
              +--rw server-port?             inet:port-number
              +--rw local-address?           union
              +--rw local-port?              inet:port-number
@@ -339,8 +341,13 @@ module: ietf-rpki-rtr
 
 The data nodes for the list 'session' are described as follows:
 
+'server-name':
+: Indicates the name that identifies the RPKI cache server for this
+  session.
+
 'server-address':
-: Indicates the IP address of the RPKI cache server.
+: Indicates either the IP address or the domain name of the RPKI cache
+  server.
 
 'server-port':
 : Indicates the port number that the server listens on.
@@ -375,7 +382,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-address]
+          +--rw session* [server-name]
              ...
              +--rw authentication
              |  +--rw (option)?
@@ -423,7 +430,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-address]
+          +--rw session* [server-name]
              ...
              +--rw authentication
              |  ...
@@ -449,7 +456,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-address]
+          +--rw session* [server-name]
              ...
              +--rw protocol-data
              |  +--rw preferred-protocol-version?   uint8
@@ -473,7 +480,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-address]
+          +--rw session* [server-name]
              +--ro session-state?           enumeration
              +--ro statistics
              |  ...
@@ -502,7 +509,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-address]
+          +--rw session* [server-name]
              ...
              +--ro statistics
              |  +--ro total-vrp-records?  yang:zero-based-counter64
@@ -535,7 +542,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-address]
+          +--rw session* [server-name]
              ...
              +--ro statistics
              |  ...
@@ -571,7 +578,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-address]
+          +--rw session* [server-name]
              ...
              +--ro statistics
              |  ...
@@ -603,7 +610,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-address]
+          +--rw session* [server-name]
              ...
              +--ro statistics
              |  ...
@@ -630,7 +637,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-address]
+          +--rw session* [server-name]
              ...
              +--ro statistics
              |  ...
@@ -907,15 +914,24 @@ module ietf-rpki-rtr {
         description
           "Parameters of RPKI sessions to cache servers.";
         list session {
-          key "server-address";
+          key "server-name";
           description
             "Each entry contains parameters for an RPKI session
-             identified by the 'server-address' key.";
-          leaf server-address {
-            type inet:ip-address;
+             identified by the 'server-name' key.";
+          leaf server-name {
+            type string;
             description
-              "The IP address of the RPKI cache server resembling
-               a session.";
+              "A name identifying the RPKI cache server for this
+               session.";
+          }
+          leaf server-address {
+            type union {
+              type inet:ip-address;
+              type inet:domain-name;
+            }
+            description
+              "Either the IP address or domain name of the RPKI cache
+               server.";
           }
           leaf server-port {
             type inet:port-number;
@@ -1329,12 +1345,12 @@ module ietf-rpki-rtr {
             }
             leaf hold-interval {
               type uint32;
+              units "seconds";
               must ". >= 2 * ../refresh-interval" {
                error-message
                  "The hold-interval must be at least twice
                   the refresh-interval.";
               }
-              units "seconds";
               description
                 "Maximum number of seconds to wait without receiving
                  any RTR PDUs from the cache server before tearing
@@ -1650,11 +1666,11 @@ module: ietf-rpki-table
     |     +--ro name                     string
     |     +--ro ccr-routerkeystate-hash? ccr-hash {rpki-rtr:ccr}?
     |     +--ro router-keys
-    |        +--ro router-key* [ski asn key server-address]
+    |        +--ro router-key* [ski asn key source]
     |           +--ro ski            subject-key-id
     |           +--ro asn            inet:as-number
     |           +--ro key            binary
-    |           +--ro server-address inet:ip-address
+    |           +--ro source         union
     +--ro aspa-tables {rpki-rtr:aspa}?
        +--ro aspa-table* [name]
           ...
@@ -1674,8 +1690,8 @@ The 'router-key-table' data nodes are described as follows:
 : This data node only includes a list 'router-key', which contains
   the Subject Key Identifier (SKI) of the Router Key ('ski'), the
   AS number of the router which the Router Key belongs to ('asn'),
-  the subjectPublicKeyInfo value of the Router Key (see {{Section 3.1.1 of RFC8608}}) ('key'), and the IP address of the RPKI cache
-  server ('server-address').
+  the subjectPublicKeyInfo value of the Router Key (see {{Section 3.1.1 of RFC8608}}) ('key'), and the source of the record in
+  this record-set ('source').
 
 ### ASPA Table
 {: #aspa-table}
@@ -1695,9 +1711,9 @@ module: ietf-rpki-table
        +--ro aspa-table* [name]
           +--ro name                       string
           +--ro ccr-aspapayloadstate-hash? ccr-hash {rpki-rtr:ccr}?
-          +--ro aspa* [customer-asn]
+          +--ro aspa* [customer-asn source]
              +--ro customer-asn        inet:as-number
-             +--ro server-address?     inet:ip-address
+             +--ro source              union
              +--ro provider-asn* [asn]
                 +--ro asn     inet:as-number
 ~~~
@@ -1714,10 +1730,9 @@ The 'aspa-table' data nodes are described as follows:
 'aspa':
 : Indicates detailed information of ASPA records in the ASPA table.
 : This data node includes a leaf 'customer-asn', a leaf
-  'server-address', and a list 'provider-asn'. The 'customer-asn'
-  indicates the AS number of a customer. The 'server-address'
-  indicates the IP address of the RPKI cache server from which ASPA
-  records are received. The list 'provider-asn' contains a leaf
+  'source', and a list 'provider-asn'. The 'customer-asn'
+  indicates the AS number of a customer. The 'source'
+  indicates the source of the record in this record-set. The list 'provider-asn' contains a leaf
   'asn' which indicates the AS number of a provider of the
   customer.
 
@@ -1869,7 +1884,7 @@ module ietf-rpki-table {
       "RFC ZZZZ: The Resource Public Key Infrastructure (RPKI) to
                  Router Protocol, Version 2";
     list aspa {
-      key "customer-asn";
+      key "customer-asn source";
       description
         "An entry for ASPA.";
       leaf customer-asn {
@@ -1877,10 +1892,17 @@ module ietf-rpki-table {
         description
           "The AS number of a customer.";
       }
-      leaf server-address {
-        type inet:ip-address;
+      leaf source {
+        type union {
+          type inet:ip-address;
+          type inet:domain-name;
+          type string;
+        }
         description
-          "IP address of the RPKI cache server.";
+          "The source of the record in this record-set.
+           Either the IP address or domain name of the RPKI
+           cache server that provided the record, or a string
+           identifying a source file of static records.";
       }
       list provider-asn {
         key "asn";
@@ -1973,7 +1995,6 @@ module ietf-rpki-table {
           description
             "Container for IPv4 Validated ROA Payloads table.";
           container vrps {
-            config false;
             description
               "IPv4 Validated ROA Payloads received from the RPKI
                cache server.";
@@ -2009,12 +2030,13 @@ module ietf-rpki-table {
               leaf source {
                 type union {
                   type inet:ip-address;
+                  type inet:domain-name;
                   type string;
                 }
                 description
                   "The source of the record in this record-set.
-                   Either the IP address of the RPKI cache server
-                   that provided the record, or a string
+                   Either the IP address or domain name of the RPKI
+                   cache server that provided the record, or a string
                    identifying a source file of static records.";
               }
             }
@@ -2060,12 +2082,13 @@ module ietf-rpki-table {
               leaf source {
                 type union {
                   type inet:ip-address;
+                  type inet:domain-name;
                   type string;
                 }
                 description
                   "The source of the record in this record-set.
-                   Either the IP address of the RPKI cache server
-                   that provided the record, or a string
+                   Either the IP address or domain name of the RPKI
+                   cache server that provided the record, or a string
                    identifying a source file of static records.";
               }
             }
@@ -2110,7 +2133,7 @@ module ietf-rpki-table {
           description
             "Router Keys received from the RPKI cache server.";
           list router-key {
-            key "ski asn key server-address";
+            key "ski asn key source";
             description
               "An entry for Router Key.";
             leaf ski {
@@ -2137,10 +2160,17 @@ module ietf-rpki-table {
                 "RFC 8608: BGPsec Algorithms, Key Formats, and
                            Signature Formats";
             }
-            leaf server-address {
-              type inet:ip-address;
+            leaf source {
+              type union {
+                type inet:ip-address;
+                type inet:domain-name;
+                type string;
+              }
               description
-                "IP address of the RPKI cache server.";
+                "The source of the record in this record-set.
+                 Either the IP address or domain name of the RPKI
+                 cache server that provided the record, or a string
+                 identifying a source file of static records.";
             }
           }
         }
@@ -2254,7 +2284,7 @@ According to {{RFC7942}}, "this will allow reviewers and working groups to assig
 # Operational Considerations
 {: #operational-considerations}
 
-The 'local-address' and 'server-address' leaves configure the two endpoints of a single TCP connection to the RPKI cache server. Because that connection can be established only between endpoints of the same address family, these two values should belong to the same address family (both IPv4 or both IPv6), and implementations should verify this when a session is configured and when the connection is (re)established.
+The 'server-address' leaf (which may be either an IP address or a domain name, per {{RFC8210}}) and 'server-port' together describe a connection to a cache server. The 'local-address' and 'server-address' leaves configure the two endpoints of a single TCP connection to the RPKI cache server. Because that connection can be established only between endpoints of the same address family, these two values should belong to the same address family (both IPv4 or both IPv6). When 'server-address' is a domain name, the address family is determined when the name is resolved, and implementations should verify the family match when a session is configured and when the connection is (re)established.
 
 If a session's 'local-address' and 'server-address' belong to different address families, the connection cannot be established. Such a mismatch should be treated as an anomaly: the implementation should log the condition (and raise an alarm where supported) and should not treat the session as operational until the configuration is corrected.
 
@@ -2277,10 +2307,10 @@ There are a number of data nodes defined in these YANG modules that are writable
 
 rpki-rtr:rpki-rtr/rpki-rtr:sessions/rpki-rtr:session/rpki-rtr:server-address
 
-       Redirects the router to an attacker-controlled cache server, which
-       can supply forged VRP, Router Key, or ASPA records (route
-       hijacking or DoS); as the list key, changing it also tears down
-       the session.
+       Directs the connection to a specific cache server, identified by
+       either an IP address or a domain name. Redirecting the router to
+       an attacker-controlled cache server, which can supply forged VRP,
+       Router Key, or ASPA records (route hijacking or DoS).
 
 rpki-rtr:rpki-rtr/rpki-rtr:sessions/rpki-rtr:session/rpki-rtr:server-port
 
@@ -2761,8 +2791,9 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-address]
-             +--rw server-address           inet:ip-address
+          +--rw session* [server-name]
+             +--rw server-name              string
+             +--rw server-address?          union
              +--rw server-port?             inet:port-number
              +--rw local-address?           union
              +--rw local-port?              inet:port-number
@@ -2894,18 +2925,18 @@ module: ietf-rpki-table
     |     +--ro name                     string
     |     +--ro ccr-routerkeystate-hash? ccr-hash {rpki-rtr:ccr}?
     |     +--ro router-keys
-    |        +--ro router-key* [ski asn key server-address]
+    |        +--ro router-key* [ski asn key source]
     |           +--ro ski            subject-key-id
     |           +--ro asn            inet:as-number
     |           +--ro key            binary
-    |           +--ro server-address inet:ip-address
+    |           +--ro source         union
     +--ro aspa-tables {rpki-rtr:aspa}?
        +--ro aspa-table* [name]
           +--ro name                       string
           +--ro ccr-aspapayloadstate-hash? ccr-hash {rpki-rtr:ccr}?
-          +--ro aspa* [customer-asn]
+          +--ro aspa* [customer-asn source]
              +--ro customer-asn        inet:as-number
-             +--ro server-address?     inet:ip-address
+             +--ro source              union
              +--ro provider-asn* [asn]
                 +--ro asn     inet:as-number
 ~~~
@@ -2929,11 +2960,12 @@ The following example shows a minimal configuration for a single RTR session tow
          xmlns:rpki-rtr="urn:ietf:params:xml:ns:yang:ietf-rpki-rtr">
   <control-plane-protocols>
     <control-plane-protocol>
-      <type>ietf-rpki-rtr:rpki-rtr</type>
+      <type>rpki-rtr:rpki-rtr</type>
       <name>rpki-cache-1</name>
       <rpki-rtr xmlns="urn:ietf:params:xml:ns:yang:ietf-rpki-rtr">
         <sessions>
           <session>
+            <server-name>primary-cache</server-name>
             <server-address>192.0.2.1</server-address>
             <server-port>323</server-port>
             <enabled>true</enabled>
@@ -2946,7 +2978,7 @@ The following example shows a minimal configuration for a single RTR session tow
               <max-number>1000000</max-number>
               <threshold-percentage>90</threshold-percentage>
               <over-threshold-action>\
-                \ietf-rpki-rtr:alert-only\
+                \rpki-rtr:alert-only\
               \</over-threshold-action>
             </vrp-limit>
             <protocol-data>
@@ -3034,7 +3066,7 @@ The following example shows an XML snippet of the state data for an ASPA table, 
       <name>cache1</name>
       <aspa>
         <customer-asn>64496</customer-asn>
-        <server-address>192.0.2.1</server-address>
+        <source>192.0.2.1</source>
         <provider-asn>
           <asn>64497</asn>
         </provider-asn>
