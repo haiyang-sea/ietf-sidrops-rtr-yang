@@ -249,16 +249,24 @@ module ietf-rpki-rtr {
         description
           "Parameters of RPKI sessions to cache servers.";
         list session {
-          key "server-address";
+          key "server-name";
           description
             "Each entry contains parameters for an RPKI session
-             identified by the 'server-address' key.";
-          leaf server-address {
-            type inet:ip-address;
-            mandatory true;
+             identified by the 'server-name' key.";
+          leaf server-name {
+            type string;
             description
-              "The IP address of the RPKI cache server resembling
-               a session.";
+              "A name identifying the RPKI cache server for this
+               session.";
+          }
+          leaf server-address {
+            type union {
+              type inet:ip-address;
+              type inet:domain-name;
+            }
+            description
+              "Either the IP address or domain name of the RPKI cache
+               server.";
           }
           leaf server-port {
             type inet:port-number;
@@ -365,6 +373,7 @@ module ietf-rpki-rtr {
             config false;
             description
               "The session state.
+
                These states are defined by this module and are
                not enumerated in the RTR protocol specification
                itself. Their semantics correspond to the RTR
@@ -672,11 +681,16 @@ module ietf-rpki-rtr {
             leaf hold-interval {
               type uint32;
               units "seconds";
+              must ". >= 2 * ../refresh-interval" {
+               error-message
+                 "The hold-interval must be at least twice
+                  the refresh-interval.";
+              }
               description
                 "Maximum number of seconds to wait without receiving
                  any RTR PDUs from the cache server before tearing
                  down the RTR session. Any incoming PDU resets this
-                 timer. The hold-interval value MUST be at least
+                 timer. The hold-interval value must be at least
                  twice the configured refresh-interval. If not
                  configured, implementations should choose a value
                  that is at least twice the configured

@@ -138,7 +138,7 @@ module ietf-rpki-table {
       "RFC ZZZZ: The Resource Public Key Infrastructure (RPKI) to
                  Router Protocol, Version 2";
     list aspa {
-      key "customer-asn";
+      key "customer-asn source";
       description
         "An entry for ASPA.";
       leaf customer-asn {
@@ -146,10 +146,17 @@ module ietf-rpki-table {
         description
           "The AS number of a customer.";
       }
-      leaf server-address {
-        type inet:ip-address;
+      leaf source {
+        type union {
+          type inet:ip-address;
+          type inet:domain-name;
+          type string;
+        }
         description
-          "IP address of the RPKI cache server.";
+          "The source of the record in this record-set.
+           Either the IP address or domain name of the RPKI
+           cache server that provided the record, or a string
+           identifying a source file of static records.";
       }
       list provider-asn {
         key "asn";
@@ -163,7 +170,6 @@ module ietf-rpki-table {
       }
     }
   }
-
   grouping vrp-record-counters {
     description
       "Statistics on the number of Validated ROA Payload records
@@ -239,11 +245,9 @@ module ietf-rpki-table {
                        Representation (CCR)";
         }
         container ipv4 {
-          config false;
           description
             "Container for IPv4 Validated ROA Payloads table.";
           container vrps {
-            config false;
             description
               "IPv4 Validated ROA Payloads received from the RPKI
                cache server.";
@@ -266,7 +270,7 @@ module ietf-rpki-table {
                    prefix-length range '[prefix-length .. max-len]'
                    used for origin validation.
 
-                   This value MUST be greater than or equal to the
+                   This value must be greater than or equal to the
                    length of the 'prefix' leaf in the same 'vrp'
                    list entry.";
               }
@@ -279,12 +283,13 @@ module ietf-rpki-table {
               leaf source {
                 type union {
                   type inet:ip-address;
+                  type inet:domain-name;
                   type string;
                 }
                 description
                   "The source of the record in this record-set.
-                   Either the IP address of the RPKI cache server
-                   that provided the record, or a string
+                   Either the IP address or domain name of the RPKI
+                   cache server that provided the record, or a string
                    identifying a source file of static records.";
               }
             }
@@ -292,11 +297,9 @@ module ietf-rpki-table {
           uses vrp-record-counters;
         }
         container ipv6 {
-          config false;
           description
             "Container for IPv6 Validated ROA Payloads table.";
           container vrps {
-            config false;
             description
               "IPv6 Validated ROA Payloads received from the RPKI
                cache server.";
@@ -319,7 +322,7 @@ module ietf-rpki-table {
                    prefix-length range '[prefix-length .. max-len]'
                    used for origin validation.
 
-                   This value MUST be greater than or equal to the
+                   This value must be greater than or equal to the
                    length of the 'prefix' leaf in the same 'vrp'
                    list entry.";
               }
@@ -332,12 +335,13 @@ module ietf-rpki-table {
               leaf source {
                 type union {
                   type inet:ip-address;
+                  type inet:domain-name;
                   type string;
                 }
                 description
                   "The source of the record in this record-set.
-                   Either the IP address of the RPKI cache server
-                   that provided the record, or a string
+                   Either the IP address or domain name of the RPKI
+                   cache server that provided the record, or a string
                    identifying a source file of static records.";
               }
             }
@@ -379,11 +383,10 @@ module ietf-rpki-table {
                        Representation (CCR)";
         }
         container router-keys {
-          config false;
           description
             "Router Keys received from the RPKI cache server.";
           list router-key {
-            key "ski asn key server-address";
+            key "ski asn key source";
             description
               "An entry for Router Key.";
             leaf ski {
@@ -410,10 +413,17 @@ module ietf-rpki-table {
                 "RFC 8608: BGPsec Algorithms, Key Formats, and
                            Signature Formats";
             }
-            leaf server-address {
-              type inet:ip-address;
+            leaf source {
+              type union {
+                type inet:ip-address;
+                type inet:domain-name;
+                type string;
+              }
               description
-                "IP address of the RPKI cache server.";
+                "The source of the record in this record-set.
+                 Either the IP address or domain name of the RPKI
+                 cache server that provided the record, or a string
+                 identifying a source file of static records.";
             }
           }
         }
