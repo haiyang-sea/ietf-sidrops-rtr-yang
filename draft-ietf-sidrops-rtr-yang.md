@@ -3,7 +3,7 @@ title: "A YANG Data Model for Resource Public Key Infrastructure (RPKI) to Route
 abbrev: "YANG Data Model for RTR"
 category: std
 
-docname: draft-ietf-sidrops-rtr-yang-14
+docname: draft-ietf-sidrops-rtr-yang-latest
 submissiontype: IETF
 number:
 date:
@@ -201,7 +201,7 @@ This document specifies a YANG data model for managing Resource Public Key Infra
 
 {{I-D.ietf-sidrops-8210bis}} describes version 2 of the RTR protocol, which adds a new Autonomous System Provider Authorization (ASPA) PDU type.
 
-This document defines a YANG {{RFC7950}} data model for managing RTR protocol ({{RFC6810}}, {{RFC8210}}, and {{I-D.ietf-sidrops-8210bis}}).
+This document defines a YANG {{RFC7950}} data model for managing the RTR protocol ({{RFC6810}}, {{RFC8210}}, and {{I-D.ietf-sidrops-8210bis}}).
 
 # Terminology and Notation Conventions
 {: #terminology-and-notation-conventions}
@@ -219,6 +219,7 @@ The following terms are defined in {{RFC7950}} and are not redefined here:
 - augment
 - data model
 - data node
+- feature
 - module
 - namespace
 
@@ -232,13 +233,13 @@ Tree diagrams used in this document follow the notation defined in {{RFC8340}}.
 
 This document defines two IETF YANG modules: "ietf-rpki-rtr" ({{rpki-to-router-yang-module}}) and "ietf-rpki-table" ({{rpki-table-yang-module}}). The document also creates two IANA-maintained YANG modules: "iana-rpki-pdu" ({{iana-pdu-type-module}}) and "iana-rpki-error" ({{iana-error-type-module}}).
 
-The "ietf-rpki-rtr" YANG module provides the methods for managing RTR protocol. It includes:
+The "ietf-rpki-rtr" YANG module provides the methods for managing the RTR protocol. It includes:
 
 - Connectivity parameters such as RPKI cache server IP address and destination port number.
 - Session parameters such as refresh interval, retry interval, expire interval, and hold interval.
 - Session status and statistics such as session ID, serial number, and number of received and transmitted messages.
 
-The "ietf-rpki-table" YANG module provides the methods for managing records of RTR protocol and the corresponding state hash, which is a hash value used in the Canonical Cache Representation (CCR) content {{I-D.ietf-sidrops-rpki-ccr}}. It includes:
+The "ietf-rpki-table" YANG module provides the methods for managing records of the RTR protocol and the corresponding state hash, which is a hash value used in the Canonical Cache Representation (CCR) content {{I-D.ietf-sidrops-rpki-ccr}}. It includes:
 
 - Validated ROA Payload (VRP) records,
 - Router Key records,
@@ -345,10 +346,10 @@ The data nodes for the list 'session' are described as follows:
 : Indicates the port number that the server listens on.
 
 'local-address':
-: Indicates the source IP address used when initiating a RTR session connection locally.
+: Indicates the source IP address used when initiating an RTR session connection locally.
 
 'local-port':
-: Indicates the source port number used when initiating a RTR session connection locally.
+: Indicates the source port number used when initiating an RTR session connection locally.
 
 'enabled':
 : Indicates the management switch (true/false) for the RTR session.
@@ -912,7 +913,6 @@ module ietf-rpki-rtr {
              identified by the 'server-address' key.";
           leaf server-address {
             type inet:ip-address;
-            mandatory true;
             description
               "The IP address of the RPKI cache server resembling
                a session.";
@@ -1329,12 +1329,17 @@ module ietf-rpki-rtr {
             }
             leaf hold-interval {
               type uint32;
+              must ". >= 2 * ../refresh-interval" {
+               error-message
+                 "The hold-interval must be at least twice
+                  the refresh-interval.";
+              }
               units "seconds";
               description
                 "Maximum number of seconds to wait without receiving
                  any RTR PDUs from the cache server before tearing
                  down the RTR session. Any incoming PDU resets this
-                 timer. The hold-interval value MUST be at least
+                 timer. The hold-interval value must be at least
                  twice the configured refresh-interval. If not
                  configured, implementations should choose a value
                  that is at least twice the configured
@@ -1965,7 +1970,6 @@ module ietf-rpki-table {
                        Representation (CCR)";
         }
         container ipv4 {
-          config false;
           description
             "Container for IPv4 Validated ROA Payloads table.";
           container vrps {
@@ -1992,7 +1996,7 @@ module ietf-rpki-table {
                    prefix-length range '[prefix-length .. max-len]'
                    used for origin validation.
 
-                   This value MUST be greater than or equal to the
+                   This value must be greater than or equal to the
                    length of the 'prefix' leaf in the same 'vrp'
                    list entry.";
               }
@@ -2018,11 +2022,9 @@ module ietf-rpki-table {
           uses vrp-record-counters;
         }
         container ipv6 {
-          config false;
           description
             "Container for IPv6 Validated ROA Payloads table.";
           container vrps {
-            config false;
             description
               "IPv6 Validated ROA Payloads received from the RPKI
                cache server.";
@@ -2045,7 +2047,7 @@ module ietf-rpki-table {
                    prefix-length range '[prefix-length .. max-len]'
                    used for origin validation.
 
-                   This value MUST be greater than or equal to the
+                   This value must be greater than or equal to the
                    length of the 'prefix' leaf in the same 'vrp'
                    list entry.";
               }
@@ -2105,7 +2107,6 @@ module ietf-rpki-table {
                        Representation (CCR)";
         }
         container router-keys {
-          config false;
           description
             "Router Keys received from the RPKI cache server.";
           list router-key {
@@ -2924,7 +2925,8 @@ The following example shows a minimal configuration for a single RTR session tow
 ~~~ xml
 ========== NOTE: '\\' line wrapping per RFC 8792 ==========
 
-<routing xmlns="urn:ietf:params:xml:ns:yang:ietf-routing">
+<routing xmlns="urn:ietf:params:xml:ns:yang:ietf-routing"
+         xmlns:rpki-rtr="urn:ietf:params:xml:ns:yang:ietf-rpki-rtr">
   <control-plane-protocols>
     <control-plane-protocol>
       <type>ietf-rpki-rtr:rpki-rtr</type>
@@ -2993,8 +2995,8 @@ The following example shows a JSON snippet of the state data for a table of vali
             ]
           },
           "total-records": 2,
-          "records-added": 5,
-          "records-deleted": 3,
+          "records-added": "5",
+          "records-deleted": "3",
           "discontinuity-time": "2026-06-01T00:00:00Z"
         },
         "ipv6": {
@@ -3009,8 +3011,8 @@ The following example shows a JSON snippet of the state data for a table of vali
             ]
           },
           "total-records": 1,
-          "records-added": 1,
-          "records-deleted": 0,
+          "records-added": "1",
+          "records-deleted": "0",
           "discontinuity-time": "2026-06-01T00:00:00Z"
         }
       }
