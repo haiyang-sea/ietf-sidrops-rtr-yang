@@ -273,9 +273,9 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-name]
-             +--rw server-name              string
-             +--rw server-address?          union
+          +--rw session* [server-key]
+             +--rw server-key               leafref
+             +--rw server-address           inet:ip-address
              +--rw server-port?             inet:port-number
              +--rw local-address?           union
              +--rw local-port?              inet:port-number
@@ -317,9 +317,9 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-name]
-             +--rw server-name              string
-             +--rw server-address?          union
+          +--rw session* [server-key]
+             +--rw server-key               leafref
+             +--rw server-address           inet:ip-address
              +--rw server-port?             inet:port-number
              +--rw local-address?           union
              +--rw local-port?              inet:port-number
@@ -341,13 +341,12 @@ module: ietf-rpki-rtr
 
 The data nodes for the list 'session' are described as follows:
 
-'server-name':
-: Indicates the name that identifies the RPKI cache server for this
-  session.
+'server-key':
+: Indicates the key used to identify this RPKI-RTR session in the
+  list. By default, this references the server IP address.
 
 'server-address':
-: Indicates either the IP address or the domain name of the RPKI cache
-  server.
+: Indicates the IP address of the RPKI cache server.
 
 'server-port':
 : Indicates the port number that the server listens on.
@@ -382,7 +381,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-name]
+          +--rw session* [server-key]
              ...
              +--rw authentication
              |  +--rw (option)?
@@ -430,7 +429,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-name]
+          +--rw session* [server-key]
              ...
              +--rw authentication
              |  ...
@@ -456,7 +455,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-name]
+          +--rw session* [server-key]
              ...
              +--rw protocol-data
              |  +--rw preferred-protocol-version?   uint8
@@ -480,7 +479,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-name]
+          +--rw session* [server-key]
              +--ro session-state?           enumeration
              +--ro statistics
              |  ...
@@ -509,7 +508,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-name]
+          +--rw session* [server-key]
              ...
              +--ro statistics
              |  +--ro total-vrp-records?  yang:zero-based-counter64
@@ -542,7 +541,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-name]
+          +--rw session* [server-key]
              ...
              +--ro statistics
              |  ...
@@ -578,7 +577,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-name]
+          +--rw session* [server-key]
              ...
              +--ro statistics
              |  ...
@@ -610,7 +609,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-name]
+          +--rw session* [server-key]
              ...
              +--ro statistics
              |  ...
@@ -637,7 +636,7 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-name]
+          +--rw session* [server-key]
              ...
              +--ro statistics
              |  ...
@@ -914,24 +913,29 @@ module ietf-rpki-rtr {
         description
           "Parameters of RPKI sessions to cache servers.";
         list session {
-          key "server-name";
+          key "server-key";
           description
             "Each entry contains parameters for an RPKI session
-             identified by the 'server-name' key.";
-          leaf server-name {
-            type string;
-            description
-              "A name identifying the RPKI cache server for this
-               session.";
-          }
-          leaf server-address {
-            type union {
-              type inet:ip-address;
-              type inet:domain-name;
+             identified by the 'server-key' key.";
+          leaf server-key {
+            type leafref {
+              path "../server-address";
             }
             description
-              "Either the IP address or domain name of the RPKI cache
-               server.";
+              "The key used to identify this RPKI-RTR session in the
+               list. By default, this references the server IP
+               address, decoupling the list key from the
+               'server-address' leaf so that implementations can more
+               easily augment or deviate the keying strategy (e.g.,
+               to a URI covering DNS names and port numbers) without
+               disrupting other parts of the model that depend on
+               'server-address'.";
+          }
+          leaf server-address {
+            type inet:ip-address;
+            mandatory true;
+            description
+              "The IP address of the RPKI cache server.";
           }
           leaf server-port {
             type inet:port-number;
@@ -2284,7 +2288,7 @@ According to {{RFC7942}}, "this will allow reviewers and working groups to assig
 # Operational Considerations
 {: #operational-considerations}
 
-The 'server-address' leaf (which may be either an IP address or a domain name, per {{RFC8210}}) and 'server-port' together describe a connection to a cache server. The 'local-address' and 'server-address' leaves configure the two endpoints of a single TCP connection to the RPKI cache server. Because that connection can be established only between endpoints of the same address family, these two values should belong to the same address family (both IPv4 or both IPv6). When 'server-address' is a domain name, the address family is determined when the name is resolved, and implementations should verify the family match when a session is configured and when the connection is (re)established.
+The 'server-address' leaf and 'server-port' together describe a connection to a cache server. The 'local-address' and 'server-address' leaves configure the two endpoints of a single TCP connection to the RPKI cache server. Because that connection can be established only between endpoints of the same address family, these two values should belong to the same address family (both IPv4 or both IPv6), and implementations should verify the family match when a session is configured and when the connection is (re)established.
 
 If a session's 'local-address' and 'server-address' belong to different address families, the connection cannot be established. Such a mismatch should be treated as an anomaly: the implementation should log the condition (and raise an alarm where supported) and should not treat the session as operational until the configuration is corrected.
 
@@ -2307,10 +2311,10 @@ There are a number of data nodes defined in these YANG modules that are writable
 
 rpki-rtr:rpki-rtr/rpki-rtr:sessions/rpki-rtr:session/rpki-rtr:server-address
 
-       Directs the connection to a specific cache server, identified by
-       either an IP address or a domain name. Redirecting the router to
-       an attacker-controlled cache server, which can supply forged VRP,
-       Router Key, or ASPA records (route hijacking or DoS).
+       Directs the connection to a specific cache server IP address.
+       Redirecting the router to an attacker-controlled cache server,
+       which can supply forged VRP, Router Key, or ASPA records (route
+       hijacking or DoS).
 
 rpki-rtr:rpki-rtr/rpki-rtr:sessions/rpki-rtr:session/rpki-rtr:server-port
 
@@ -2791,9 +2795,9 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-name]
-             +--rw server-name              string
-             +--rw server-address?          union
+          +--rw session* [server-key]
+             +--rw server-key               leafref
+             +--rw server-address           inet:ip-address
              +--rw server-port?             inet:port-number
              +--rw local-address?           union
              +--rw local-port?              inet:port-number
@@ -2965,7 +2969,7 @@ The following example shows a minimal configuration for a single RTR session tow
       <rpki-rtr xmlns="urn:ietf:params:xml:ns:yang:ietf-rpki-rtr">
         <sessions>
           <session>
-            <server-name>primary-cache</server-name>
+            <server-key>192.0.2.1</server-key>
             <server-address>192.0.2.1</server-address>
             <server-port>323</server-port>
             <enabled>true</enabled>
