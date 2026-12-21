@@ -249,24 +249,29 @@ module ietf-rpki-rtr {
         description
           "Parameters of RPKI sessions to cache servers.";
         list session {
-          key "server-name";
+          key "server-key";
           description
             "Each entry contains parameters for an RPKI session
-             identified by the 'server-name' key.";
-          leaf server-name {
-            type string;
-            description
-              "A name identifying the RPKI cache server for this
-               session.";
-          }
-          leaf server-address {
-            type union {
-              type inet:ip-address;
-              type inet:domain-name;
+             identified by the 'server-key' key.";
+          leaf server-key {
+            type leafref {
+              path "../server-address";
             }
             description
-              "Either the IP address or domain name of the RPKI cache
-               server.";
+              "The key used to identify this RPKI-RTR session in the
+               list. By default, this references the server IP
+               address, decoupling the list key from the
+               'server-address' leaf so that implementations can more
+               easily augment or deviate the keying strategy (e.g.,
+               to a URI covering DNS names and port numbers) without
+               disrupting other parts of the model that depend on
+               'server-address'.";
+          }
+          leaf server-address {
+            type inet:ip-address;
+            mandatory true;
+            description
+              "The IP address of the RPKI cache server.";
           }
           leaf server-port {
             type inet:port-number;
