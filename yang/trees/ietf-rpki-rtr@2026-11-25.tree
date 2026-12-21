@@ -4,9 +4,9 @@ module: ietf-rpki-rtr
             /rt:control-plane-protocol:
     +--rw rpki-rtr
        +--rw sessions
-          +--rw session* [server-name]
-             +--rw server-name              string
-             +--rw server-address?          union
+          +--rw session* [server-key]
+             +--rw server-key               -> ../server-address
+             +--rw server-address           inet:ip-address
              +--rw server-port?             inet:port-number
              +--rw local-address?           union
              +--rw local-port?              inet:port-number
