@@ -31,12 +31,11 @@ module: ietf-rpki-table
     |  +--ro router-key-table* [name]
     |     +--ro name                       string
     |     +--ro ccr-routerkeystate-hash?   ccr-hash {rpki-rtr:ccr}?
-    |     +--ro router-keys
-    |        +--ro router-key* [ski asn key source]
-    |           +--ro ski       subject-key-id
-    |           +--ro asn       inet:as-number
-    |           +--ro key       binary
-    |           +--ro source    union
+    |     +--ro router-key* [ski asn key source]
+    |        +--ro ski       subject-key-id
+    |        +--ro asn       inet:as-number
+    |        +--ro key       binary
+    |        +--ro source    union
     +--ro aspa-tables {rpki-rtr:aspa}?
        +--ro aspa-table* [name]
           +--ro name                         string
@@ -44,15 +43,9 @@ module: ietf-rpki-table
           +--ro aspa* [customer-asn source]
              +--ro customer-asn    inet:as-number
              +--ro source          union
-             +--ro provider-asn* [asn]
-                +--ro asn    inet:as-number
+             +--ro provider-asn* []
+                +--ro asn?   inet:as-number
 
-  grouping aspa-overall-records:
-    +-- aspa* [customer-asn source]
-       +-- customer-asn    inet:as-number
-       +-- source          union
-       +-- provider-asn* [asn]
-          +-- asn    inet:as-number
   grouping vrp-record-counters:
     +-- total-records?        yang:gauge32
     +-- records-added?        yang:counter64
