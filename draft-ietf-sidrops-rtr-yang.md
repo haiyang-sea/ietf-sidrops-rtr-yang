@@ -201,7 +201,7 @@ This document specifies a YANG data model for managing Resource Public Key Infra
 
 {{I-D.ietf-sidrops-8210bis}} describes version 2 of the RTR protocol, which adds a new Autonomous System Provider Authorization (ASPA) PDU type.
 
-This document defines a YANG {{RFC7950}} data model for managing the RTR protocol ({{RFC6810}}, {{RFC8210}}, and {{I-D.ietf-sidrops-8210bis}}).
+This document defines a YANG version 1.1 {{RFC7950}} data model for managing the RTR protocol ({{RFC6810}}, {{RFC8210}}, and {{I-D.ietf-sidrops-8210bis}}).
 
 # Terminology and Notation Conventions
 {: #terminology-and-notation-conventions}
@@ -232,6 +232,8 @@ Tree diagrams used in this document follow the notation defined in {{RFC8340}}.
 {: #data-model-overview}
 
 This document defines two IETF YANG modules: "ietf-rpki-rtr" ({{rpki-to-router-yang-module}}) and "ietf-rpki-table" ({{rpki-table-yang-module}}). The document also creates two IANA-maintained YANG modules: "iana-rpki-pdu" ({{iana-pdu-type-module}}) and "iana-rpki-error" ({{iana-error-type-module}}).
+
+The "ietf-rpki-rtr" and "ietf-rpki-table" YANG modules augment the core routing YANG module "ietf-routing" defined in {{RFC8349}}. Detailed descriptions of the augmentations are provided in Sections {{<overall-structure}} and {{<overall-structure-1}}, respectively.
 
 The "ietf-rpki-rtr" YANG module provides the methods for managing the RTR protocol. It includes:
 
@@ -274,17 +276,7 @@ module: ietf-rpki-rtr
     +--rw rpki-rtr
        +--rw sessions
           +--rw session* [server-key]
-             +--rw server-key               leafref
-             +--rw server-address           inet:ip-address
-             +--rw server-port?             inet:port-number
-             +--rw local-address?           union
-             +--rw local-port?              inet:port-number
-             +--rw enabled?                 boolean
-             +--rw preference?              uint32
-             +--rw server-description?      string
-             +--rw reconnect-interval?      uint32
-             +--ro session-state?           enumeration
-             +--rw enable-authentication?   boolean
+             ...
              +--rw authentication
              |  ...
              +--rw vrp-limit
@@ -328,21 +320,14 @@ module: ietf-rpki-rtr
              +--rw server-description?      string
              +--rw reconnect-interval?      uint32
              +--rw enable-authentication?   boolean
-             +--rw authentication
-             |  ...
-             +--rw vrp-limit
-             |  ...
-             +--rw aspa-limit {aspa}?
-             |  ...
-             +--rw protocol-data
-             |  ...
+             ...
 ~~~
 {: #fig-rtr-sess-conf-tree title="RTR Session Configuration Subtree Structure"}
 
 The data nodes for the list 'session' are described as follows:
 
 'server-key':
-: Indicates the key used to identify this RPKI-RTR session in the
+: Indicates the key used to identify an RTR session in the
   list. By default, this references the server IP address.
 
 'server-address':
@@ -358,7 +343,7 @@ The data nodes for the list 'session' are described as follows:
 : Indicates the source port number used when initiating an RTR session connection locally.
 
 'enabled':
-: Indicates the management switch (true/false) for the RTR session.
+: Indicates whether the RTR session is administratively enabled.
 
 'preference':
 : Indicates the priority for connecting to the RPKI cache server.
@@ -367,13 +352,14 @@ The data nodes for the list 'session' are described as follows:
 : Indicates the description information for the RTR session.
 
 'reconnect-interval':
-: Indicates the reconnection interval, in minutes, after a session disconnection.
+: Indicates the time interval, in minutes, that the implementation waits
+  before attempting to reconnect after a session disconnection.
 
 'enable-authentication':
-: Indicates the switch (true/false) to enable connection authentication for the RTR session.
+: Indicates whether connection authentication is administratively enabled for the RTR session.
 
 'authentication':
-: Indicates the information of connection authentication for the RTR session, as shown in {{fig-rtr-sess-auth-tree}}.
+: Indicates the connection authentication parameters for the RTR session, as shown in {{fig-rtr-sess-auth-tree}}.
 
 ~~~ ascii-art
 module: ietf-rpki-rtr
@@ -444,7 +430,7 @@ module: ietf-rpki-rtr
 ~~~
 {: #fig-rtr-sess-record-limit-tree title="RTR Session Received Record Limit Subtree Structure"}
 
-As depicted in {{fig-rtr-sess-record-limit-tree}}, 'vrp-limit' and 'aspa-limit' have the same structure, both having a maximum number of records allowed to be received from an RTR session ('max-number'), threshold percentage for record maximum number ('threshold-percentage'), and a handling strategy when exceeding the record threshold ('over-threshold-action').
+As depicted in {{fig-rtr-sess-record-limit-tree}}, 'vrp-limit' and 'aspa-limit' have the same structure, both having a maximum number of records allowed to be received from an RTR session ('max-number'), threshold percentage for record maximum number ('threshold-percentage'), and a handling strategy when exceeding the record threshold ('over-threshold-action'). Examples of 'over-threshold-action' values include 'alert-only' (generates alerts without discarding records), 'discard' (discards excess records), 'reconnect' (disconnects and reconnects after the reconnection timer), and 'idle-forever' (disconnects permanently).
 
 'protocol-data':
 : Indicates the protocol parameters of the RTR session. The related data nodes include the preferred protocol version ('preferred-protocol-version') and the intervals for refresh ('refresh-interval'), retry ('retry-interval'), expire ('expire-interval'), and hold ('hold-interval') timers, all in seconds, as shown in {{fig-rtr-sess-proto-data-conf-tree}}.
@@ -568,8 +554,8 @@ module: ietf-rpki-rtr
 {: #fig-rtr-sess-conn-data-tree title="RTR Session Connection Data Subtree Structure"}
 
 'protocol-data':
-: Indicates the state parameters of the RTR protocol of the session.
-: The state parameters include the negotiated protocol version ('protocol-version'), the scheduled time points for refresh ('refresh-time'), response ('response-time'), record lifetime ('record-lifetime'), and hold ('hold-time'), as well as the session identifier ('session-id') and serial numbers ('serial-full' and 'serial-incremental'), as shown in {{fig-rtr-sess-proto-data-tree}}. The configurable protocol parameters in 'protocol-data' are described in {{rtr-session-configuration}}.
+: Indicates the protocol parameters of the RTR session.
+: The state parameters include the negotiated protocol version ('protocol-version'), the scheduled time points for refresh ('refresh-time'), response ('response-time'), record lifetime ('record-lifetime'), and hold ('hold-time'), as well as the session identifier ('session-id') and serial numbers ('serial-full' and 'serial-incremental'), as shown in {{fig-rtr-sess-proto-data-tree}}.
 
 ~~~ ascii-art
 module: ietf-rpki-rtr
@@ -769,7 +755,7 @@ module ietf-rpki-rtr {
 
   revision 2026-11-25 {
     description
-      "Initial Version";
+      "Initial revision.";
     reference
       "RFC XXXX: A YANG Data Model for Resource Public Key
                  Infrastructure (RPKI) to Router Protocol";
@@ -886,7 +872,7 @@ module ietf-rpki-rtr {
          from 'max-number' and 'threshold-percentage'.
 
          When set to 'alert-only', the implementation generates
-         an alert as described for that identity.  How the alert
+         an alert as described for that identity. How the alert
          is generated and delivered is implementation-specific
          and outside the scope of this module.
 
@@ -939,7 +925,7 @@ module ietf-rpki-rtr {
           }
           leaf server-port {
             type inet:port-number;
-            default 323;
+            default "323";
             description
               "The remote port number for the connection
                to the RPKI cache server.";
@@ -957,7 +943,7 @@ module ietf-rpki-rtr {
 
                The local address must belong to the same address
                family as the 'server-address' leaf (both IPv4 or
-               both IPv6).  A mismatch between the two address
+               both IPv6). A mismatch between the two address
                families is treated as an anomaly: the connection
                cannot be established, and the implementation should
                log the condition (and raise an alarm where
@@ -1004,16 +990,13 @@ module ietf-rpki-rtr {
             }
             units "minutes";
             description
-              "Time interval for the reconnection timer.
-
-               The value range '1..30000' is defined by this
-               module, not by the RTR protocol itself. The
-               reconnection timer is related to the retry
-               behavior of the RTR protocol.";
+              "Time interval, in minutes, that the implementation
+               waits before attempting to reconnect after a session
+               has been disconnected.";
             reference
-              "RFC 8210: The Resource Public Key Infrastructure
-                         (RPKI) to Router Protocol, Version 1,
-                         Section 6";
+              "RFC XXXX: A YANG Data Model for Resource Public Key
+                         Infrastructure (RPKI) to Router Protocol,
+                         Section 7";
           }
           leaf session-state {
             type enumeration {
@@ -1046,13 +1029,17 @@ module ietf-rpki-rtr {
                These states are defined by this module and are
                not enumerated in the RTR protocol specification
                itself. Their semantics correspond to the RTR
-               protocol sequences (start/restart, incremental
-               update, and full update) described in RFC 8210,
-               Section 8.";
+               protocol sequences described in RFC 8210,
+               Section 8. See Section 7 of RFC XXXX for a
+               detailed mapping of these states to the
+               protocol sequences.";
             reference
               "RFC 8210: The Resource Public Key Infrastructure
                          (RPKI) to Router Protocol, Version 1,
-                         Section 8";
+                         Section 8;
+               RFC XXXX: A YANG Data Model for Resource Public Key
+                         Infrastructure (RPKI) to Router Protocol,
+                         Section 7";
           }
           leaf enable-authentication {
             type boolean;
@@ -1118,7 +1105,7 @@ module ietf-rpki-rtr {
             uses records-limit;
           }
           container aspa-limit {
-            if-feature aspa;
+            if-feature "aspa";
             description
               "Limit of Autonomous System Provider Authorization
                (ASPA) records that can be received from the RPKI
@@ -1148,14 +1135,14 @@ module ietf-rpki-rtr {
                  prefixes received from the RPKI cache server.";
             }
             leaf router-key-records {
-              if-feature router-key;
+              if-feature "router-key";
               type yang:zero-based-counter64;
               description
                 "The number of Router Keys received from the RPKI
                  cache server.";
             }
             leaf aspa-records {
-              if-feature aspa;
+              if-feature "aspa";
               type yang:zero-based-counter64;
               description
                 "The number of ASPAs received from the RPKI
@@ -1303,15 +1290,21 @@ module ietf-rpki-rtr {
                 range "1..86400";
               }
               units "seconds";
-              default 3600;
+              default "3600";
               description
                 "Number of seconds a router waits in between
                  sending periodic serial queries to the RPKI
                  cache server. If configured, this value
                  overrides the value announced by the cache
-                 server in the End of Data PDU.";
+                 server in the End of Data PDU; otherwise,
+                 the value announced by the cache server is
+                 used, or the default value if no value has
+                 been announced.";
               reference
-                "RFC ZZZZ: The Resource Public Key Infrastructure
+                "RFC 8210: The Resource Public Key Infrastructure
+                           (RPKI) to Router Protocol, Version 1,
+                           Section 6
+                 RFC ZZZZ: The Resource Public Key Infrastructure
                            (RPKI) to Router Protocol, Version 2,
                            Section 6";
             }
@@ -1320,14 +1313,20 @@ module ietf-rpki-rtr {
                 range "1..7200";
               }
               units "seconds";
-              default 600;
+              default "600";
               description
                 "Number of seconds between poll error and cache
                  server poll. If configured, this value
                  overrides the value announced by the cache
-                 server in the End of Data PDU.";
+                 server in the End of Data PDU; otherwise,
+                 the value announced by the cache server is
+                 used, or the default value if no value has
+                 been announced.";
               reference
-                "RFC ZZZZ: The Resource Public Key Infrastructure
+                "RFC 8210: The Resource Public Key Infrastructure
+                           (RPKI) to Router Protocol, Version 1,
+                           Section 6
+                 RFC ZZZZ: The Resource Public Key Infrastructure
                            (RPKI) to Router Protocol, Version 2,
                            Section 6";
             }
@@ -1336,24 +1335,30 @@ module ietf-rpki-rtr {
                 range "600..172800";
               }
               units "seconds";
-              default 7200;
+              default "7200";
               description
                 "Number of seconds to retain data synced from
                  cache server. If configured, this value
                  overrides the value announced by the cache
-                 server in the End of Data PDU.";
+                 server in the End of Data PDU; otherwise,
+                 the value announced by the cache server is
+                 used, or the default value if no value has
+                 been announced.";
               reference
-                "RFC ZZZZ: The Resource Public Key Infrastructure
+                "RFC 8210: The Resource Public Key Infrastructure
+                           (RPKI) to Router Protocol, Version 1,
+                           Section 6
+                 RFC ZZZZ: The Resource Public Key Infrastructure
                            (RPKI) to Router Protocol, Version 2,
                            Section 6";
             }
             leaf hold-interval {
               type uint32;
               units "seconds";
-              must ". >= 2 * ../refresh-interval" {
-               error-message
-                 "The hold-interval must be at least twice
-                  the refresh-interval.";
+              must '. >= 2 * ../refresh-interval' {
+                error-message
+                  "The hold-interval must be at least twice
+                   the refresh-interval.";
               }
               description
                 "Maximum number of seconds to wait without receiving
@@ -1505,10 +1510,10 @@ module ietf-rpki-rtr {
             list error-pdu-counter {
               key "error";
               description
-                "One entry per Error Report PDU error type.  Each
+                "One entry per Error Report PDU error type. Each
                  instance reports the number of Error Report PDUs
                  of the given error type exchanged with the RPKI
-                 cache server.  Keys are taken from the IANA
+                 cache server. Keys are taken from the IANA
                  'rpki-rtr-error' registry.";
               leaf error {
                 type rpki-error:rpki-error-type;
@@ -1542,6 +1547,7 @@ module ietf-rpki-rtr {
     }
   }
 }
+
 ~~~
 {: sourcecode-markers="true" sourcecode-name="ietf-rpki-rtr@2026-11-25.yang"}
 
@@ -1669,12 +1675,11 @@ module: ietf-rpki-table
     |  +--ro router-key-table* [name]
     |     +--ro name                     string
     |     +--ro ccr-routerkeystate-hash? ccr-hash {rpki-rtr:ccr}?
-    |     +--ro router-keys
-    |        +--ro router-key* [ski asn key source]
-    |           +--ro ski            subject-key-id
-    |           +--ro asn            inet:as-number
-    |           +--ro key            binary
-    |           +--ro source         union
+    |     +--ro router-key* [ski asn key source]
+    |        +--ro ski            subject-key-id
+    |        +--ro asn            inet:as-number
+    |        +--ro key            binary
+    |        +--ro source         union
     +--ro aspa-tables {rpki-rtr:aspa}?
        +--ro aspa-table* [name]
           ...
@@ -1689,13 +1694,13 @@ The 'router-key-table' data nodes are described as follows:
 'ccr-routerkeystate-hash':
 : Indicates the CCR state hash for the Router Key payload.
 
-'router-keys':
+'router-key':
 : Indicates detailed information of Router Key records in the Router Key table.
-: This data node only includes a list 'router-key', which contains
-  the Subject Key Identifier (SKI) of the Router Key ('ski'), the
-  AS number of the router which the Router Key belongs to ('asn'),
-  the subjectPublicKeyInfo value of the Router Key (see {{Section 3.1.1 of RFC8608}}) ('key'), and the source of the record in
-  this record-set ('source').
+: Each entry of this list contains the Subject Key Identifier (SKI) of
+  the Router Key ('ski'), the AS number of the router which the Router
+  Key belongs to ('asn'), the subjectPublicKeyInfo value of the Router
+  Key (see {{Section 3.1.1 of RFC8608}}) ('key'), and the source of
+  the record in this record-set ('source').
 
 ### ASPA Table
 {: #aspa-table}
@@ -1718,7 +1723,7 @@ module: ietf-rpki-table
           +--ro aspa* [customer-asn source]
              +--ro customer-asn        inet:as-number
              +--ro source              union
-             +--ro provider-asn* [asn]
+             +--ro provider-asn*
                 +--ro asn     inet:as-number
 ~~~
 {: #fig-rpki-table-aspa-subtree title="RPKI ASPA Table Subtree Structure"}
@@ -1769,13 +1774,13 @@ module ietf-rpki-table {
       "RFC 8349: A YANG Data Model for Routing Management
                  (NMDA Version)";
   }
-
   import ietf-rpki-rtr {
     prefix rpki-rtr;
     reference
       "RFC XXXX: A YANG Data Model for Resource Public Key
                  Infrastructure (RPKI) to Router Protocol";
   }
+
   organization
     "IETF Secure Inter-Domain Routing Operations (SIDROPS)
      Working Group";
@@ -1832,7 +1837,7 @@ module ietf-rpki-table {
 
   revision 2026-11-25 {
     description
-      "Initial Version";
+      "Initial revision.";
     reference
       "RFC XXXX: A YANG Data Model for Resource Public Key
                  Infrastructure (RPKI) to Router Protocol";
@@ -1879,46 +1884,6 @@ module ietf-rpki-table {
     reference
       "RFC YYYY: A Profile for Resource Public Key Infrastructure
                  (RPKI) Canonical Cache Representation (CCR)";
-  }
-
-  grouping aspa-overall-records {
-    description
-      "ASPA records received from all RPKI cache servers.";
-    reference
-      "RFC ZZZZ: The Resource Public Key Infrastructure (RPKI) to
-                 Router Protocol, Version 2";
-    list aspa {
-      key "customer-asn source";
-      description
-        "An entry for ASPA.";
-      leaf customer-asn {
-        type inet:as-number;
-        description
-          "The AS number of a customer.";
-      }
-      leaf source {
-        type union {
-          type inet:ip-address;
-          type inet:domain-name;
-          type string;
-        }
-        description
-          "The source of the record in this record-set.
-           Either the IP address or domain name of the RPKI
-           cache server that provided the record, or a string
-           identifying a source file of static records.";
-      }
-      list provider-asn {
-        key "asn";
-        description
-          "Providers of the customer.";
-        leaf asn {
-          type inet:as-number;
-          description
-            "The AS number of a provider.";
-        }
-      }
-    }
   }
 
   grouping vrp-record-counters {
@@ -1980,7 +1945,7 @@ module ietf-rpki-table {
             "Name of the Validated ROA Payload table.";
         }
         leaf ccr-roapayloadstate-hash {
-          if-feature rpki-rtr:ccr;
+          if-feature "rpki-rtr:ccr";
           type ccr-hash;
           description
             "CCR state hash for the ROA payload.
@@ -2102,7 +2067,7 @@ module ietf-rpki-table {
       }
     }
     container router-key-tables {
-      if-feature rpki-rtr:router-key;
+      if-feature "rpki-rtr:router-key";
       config false;
       description
         "List of Router Key table received from all RPKI cache
@@ -2118,7 +2083,7 @@ module ietf-rpki-table {
             "Name of the Router Key table.";
         }
         leaf ccr-routerkeystate-hash {
-          if-feature rpki-rtr:ccr;
+          if-feature "rpki-rtr:ccr";
           type ccr-hash;
           description
             "CCR state hash for the Router Key payload.
@@ -2133,55 +2098,51 @@ module ietf-rpki-table {
                        Infrastructure (RPKI) Canonical Cache
                        Representation (CCR)";
         }
-        container router-keys {
+        list router-key {
+          key "ski asn key source";
           description
-            "Router Keys received from the RPKI cache server.";
-          list router-key {
-            key "ski asn key source";
+            "An entry for Router Key.";
+          leaf ski {
+            type subject-key-id;
             description
-              "An entry for Router Key.";
-            leaf ski {
-              type subject-key-id;
-              description
-                "A Router Key's Subject Key Identifier (SKI).";
-              reference
-                "RFC 6487: A Profile for X.509 PKIX Resource
-                           Certificates";
+              "A Router Key's Subject Key Identifier (SKI).";
+            reference
+              "RFC 6487: A Profile for X.509 PKIX Resource
+                         Certificates";
+          }
+          leaf asn {
+            type inet:as-number;
+            description
+              "The AS number of the router which the key
+               belongs to.";
+          }
+          leaf key {
+            type binary;
+            description
+              "A Router Key's subjectPublicKeyInfo value, as
+               described in Section 3.1.1 of RFC 8608, encoded
+               using ASN.1 Distinguished Encoding Rules (DER).";
+            reference
+              "RFC 8608: BGPsec Algorithms, Key Formats, and
+                         Signature Formats";
+          }
+          leaf source {
+            type union {
+              type inet:ip-address;
+              type inet:domain-name;
+              type string;
             }
-            leaf asn {
-              type inet:as-number;
-              description
-                "The AS number of the router which the key
-                 belongs to.";
-            }
-            leaf key {
-              type binary;
-              description
-                "A Router Key's subjectPublicKeyInfo value, as
-                 described in Section 3.1.1 of RFC 8608, encoded
-                 using ASN.1 Distinguished Encoding Rules (DER).";
-              reference
-                "RFC 8608: BGPsec Algorithms, Key Formats, and
-                           Signature Formats";
-            }
-            leaf source {
-              type union {
-                type inet:ip-address;
-                type inet:domain-name;
-                type string;
-              }
-              description
-                "The source of the record in this record-set.
-                 Either the IP address or domain name of the RPKI
-                 cache server that provided the record, or a string
-                 identifying a source file of static records.";
-            }
+            description
+              "The source of the record in this record-set.
+               Either the IP address or domain name of the RPKI
+               cache server that provided the record, or a string
+               identifying a source file of static records.";
           }
         }
       }
     }
     container aspa-tables {
-      if-feature rpki-rtr:aspa;
+      if-feature "rpki-rtr:aspa";
       config false;
       description
         "List of tables of ASPAs received from all RPKI cache
@@ -2196,7 +2157,7 @@ module ietf-rpki-table {
             "Name of the ASPA table.";
         }
         leaf ccr-aspapayloadstate-hash {
-          if-feature rpki-rtr:ccr;
+          if-feature "rpki-rtr:ccr";
           type ccr-hash;
           description
             "CCR state hash for the ASPA payload.
@@ -2211,11 +2172,45 @@ module ietf-rpki-table {
                        Infrastructure (RPKI) Canonical Cache
                        Representation (CCR)";
         }
-        uses aspa-overall-records;
+        list aspa {
+          key "customer-asn source";
+          description
+            "An entry for ASPA.";
+          reference
+            "RFC ZZZZ: The Resource Public Key Infrastructure
+                       (RPKI) to Router Protocol, Version 2";
+          leaf customer-asn {
+            type inet:as-number;
+            description
+              "The AS number of a customer.";
+          }
+          leaf source {
+            type union {
+              type inet:ip-address;
+              type inet:domain-name;
+              type string;
+            }
+            description
+              "The source of the record in this record-set.
+               Either the IP address or domain name of the RPKI
+               cache server that provided the record, or a string
+               identifying a source file of static records.";
+          }
+          list provider-asn {
+            description
+              "Providers of the customer.";
+            leaf asn {
+              type inet:as-number;
+              description
+                "The AS number of a provider.";
+            }
+          }
+        }
       }
     }
   }
 }
+
 ~~~
 {: sourcecode-markers="true" sourcecode-name="ietf-rpki-table@2026-11-25.yang"}
 
@@ -2232,8 +2227,8 @@ According to {{RFC7942}}, "this will allow reviewers and working groups to assig
 {: #juniper-networks-hpe}
 
 - Organization: Juniper Networks (HPE).
-- Implementation: The following leaves/parameters in description are implemented.
-- Description: YANG model leaves that are supported:
+- Implementation: The following leafs/parameters in description are implemented.
+- Description: YANG model leafs that are supported:
   - ietf-rpki-rtr.yang
 
     ~~~ ascii-art
@@ -2275,7 +2270,7 @@ According to {{RFC7942}}, "this will allow reviewers and working groups to assig
 {: #new-h3c-technologies}
 
 - Organization: New H3C Technologies.
-- Implementation: The following leaves/parameters in description are implemented.
+- Implementation: The following leafs/parameters in description are implemented.
 - Description: "ietf-rpki-rtr" and "ietf-rpki-table" YANG modules have been implemented in New H3C Products.
 - Maturity Level: Ready-for-deployment
 - Coverage: All data nodes of "ietf-rpki-rtr" and "ietf-rpki-table" YANG modules.
@@ -2288,15 +2283,20 @@ According to {{RFC7942}}, "this will allow reviewers and working groups to assig
 # Operational Considerations
 {: #operational-considerations}
 
-The 'server-address' leaf and 'server-port' together describe a connection to a cache server. The 'local-address' and 'server-address' leaves configure the two endpoints of a single TCP connection to the RPKI cache server. Because that connection can be established only between endpoints of the same address family, these two values should belong to the same address family (both IPv4 or both IPv6), and implementations should verify the family match when a session is configured and when the connection is (re)established.
+The 'server-key' leaf serves solely as the identifier (list key) of a session and carries no protocol semantics. By default it references the 'server-address' leaf, so the default keying behavior is unchanged from a model keyed directly by the server address. Decoupling the key in this way allows implementations that need to identify a session by other means, e.g., a domain name (allowed by {{Section 11 of RFC8210}}) or an address together with a port number, to apply their own local keying strategy (for example, through device-local extensions or a server-supplied name), without disturbing other parts of the model that depend on 'server-address'.
 
+The 'server-address' and 'server-port' leafs together describe a connection to a cache server. The 'local-address' and 'server-address' leafs configure the two endpoints of a single TCP connection to an RPKI cache server. Because that connection can be established only between endpoints of the same address family, these two addresses should belong to the same address family (both IPv4 or both IPv6), and implementations should verify the address family match when a session is configured and when the connection is (re)established.
 If a session's 'local-address' and 'server-address' belong to different address families, the connection cannot be established. Such a mismatch should be treated as an anomaly: the implementation should log the condition (and raise an alarm where supported) and should not treat the session as operational until the configuration is corrected.
 
-The 'max-number', 'threshold-percentage', and 'over-threshold-action' leaves (within 'vrp-limit' and 'aspa-limit') control how a session reacts to an excessive number of received records. When 'over-threshold-action' is set to 'alert-only', the implementation should generate an alert once the record count reaches the configured threshold, while still accepting records and keeping the session operational; unlike 'discard', 'reconnect', and 'idle-forever', no records are dropped and the session is not torn down. Operators are expected to configure the threshold and the desired action per session and per record type, and to consume the resulting alerts through whatever logging, alarm, or notification facility the implementation provides, since this document does not standardize the alert transport, format, or severity.
+The 'max-number', 'threshold-percentage', and 'over-threshold-action' leafs (within 'vrp-limit' and 'aspa-limit') control how a session reacts to an excessive number of received records. When 'over-threshold-action' is set to 'alert-only', the implementation should generate an alert once the record count reaches the configured threshold, while still accepting records and keeping the session operational; unlike 'discard', 'reconnect', and 'idle-forever', no records are dropped and the session is not torn down. Operators are expected to configure the threshold and the desired action per session and per record type, and to consume the resulting alerts through whatever logging, alarm, or notification facility the implementation provides, since this document does not standardize the alert transport, format, or severity.
 
-The state leaves in the 'connection-data' container are intended to help operators correlate the sequence of events on an RTR session and to detect anomalies without having to inspect the wire. The 'last-serial-query' and 'last-reset-query' leaves record when the router last sent Serial Query and Reset Query PDUs, respectively; the 'last-update-sync' and 'last-full-sync' leaves record when the corresponding incremental (serial) and full (reset) synchronizations completed, i.e., when the End of Data PDU terminating such a synchronization was processed; and 'last-eod-received' records the last time any End of Data PDU was received. A synchronization is therefore in progress if the most recent serial or reset query is newer than the most recent sync completion, and is complete when the corresponding sync time (or 'last-eod-received') is up to date.
+The 'reconnect-interval' leaf controls the behavior of implementations when a session is disconnected due to threshold overflow (when 'over-threshold-action' is set to 'reconnect') or other implementation-specific reasons. This is an implementation timer, not an RTR protocol timer, and is independent of the 'retry-interval' leaf in the 'protocol-data' container. When this timer expires, the implementation should attempt to re-establish the session. If the timer is not configured, implementations should use their own default value; this document does not standardize a default because reconnection behavior is implementation-specific and may depend on local policy or operational requirements. The 'session-state' leaf should reflect the reconnection state (e.g., 'idle' when disconnected, 'connect' when attempting to reconnect) to allow operators to monitor whether the implementation is attempting to reconnect. Operators can manually restart a disconnected session by modifying the session configuration or by using implementation-specific mechanisms to force a reconnection attempt.
 
-These timestamps in the 'connection-data' container can be compared against the session timing parameters defined in {{Section 6 of RFC8210}} (and reflected in the 'refresh-interval', 'retry-interval', and 'expire-interval' leaves in the 'protocol-data' container) to detect anomalies. In particular, a session is stale if no new 'last-eod-received' has been observed within the configured 'refresh-interval'; if the data are not refreshed within the 'expire-interval', the protocol requires the router to stop using the cached data, so operators should treat the absence of a successful synchronization within that interval as an anomaly. Repeated connections or session transitions can be detected by watching 'flaps' and 'last-session-up-down'; an increasing flap count together with a recent 'last-connection-error' (and a non-empty 'error-reason') usually indicates a connectivity or configuration problem. 'last-config-change' can be used to correlate such events with recent configuration changes, and 'last-error' with protocol-level errors reported by the cache server.
+The 'session-state' leaf provides visibility into the RTR session lifecycle and maps to the protocol sequences described in {{Section 8 of RFC8210}}. The 'idle' state indicates the session is down (no transport connection). The 'connect' state indicates the router is establishing the underlying transport session (TCP connection) but the RTR protocol has not yet started. The 'establish' state indicates the transport session is up and the RTR protocol has completed the initial handshake (Reset Query / Cache Response sequence). The 'exchange-incremental' state indicates the router is performing an incremental update (Serial Query / Cache Response sequence) to receive records that have changed since the last synchronization. The 'exchange-full' state indicates the router is performing a full update (Reset Query / Cache Response sequence) to receive all records from the cache server. These states allow operators to monitor the session lifecycle and troubleshoot issues by observing state transitions and their timing.
+
+The state leafs in the 'connection-data' container are intended to help operators correlate the sequence of events on an RTR session and to detect anomalies without having to inspect the wire. The 'last-serial-query' and 'last-reset-query' leafs record when a router last sent Serial Query and Reset Query PDUs, respectively; the 'last-update-sync' and 'last-full-sync' leafs record when the corresponding incremental (serial) and full (reset) synchronizations completed, i.e., when the End of Data PDU terminating such a synchronization was processed; and 'last-eod-received' records the last time any End of Data PDU was received. A synchronization is, therefore, in progress if the most recent serial or reset query is newer than the most recent sync completion, and is complete when the corresponding sync time (or 'last-eod-received') is up to date.
+
+These timestamps in the 'connection-data' container can be compared against the session timing parameters defined in {{Section 6 of RFC8210}} (and reflected in the 'refresh-interval', 'retry-interval', and 'expire-interval' leafs in the 'protocol-data' container) to detect anomalies. In particular, a session is stale if no new 'last-eod-received' has been observed within the configured 'refresh-interval'; if the data are not refreshed within the 'expire-interval', the protocol requires the router to stop using the cached data, so operators should treat the absence of a successful synchronization within that interval as an anomaly. Repeated connections or session transitions can be detected by watching 'flaps' and 'last-session-up-down'; an increasing flap count together with a recent 'last-connection-error' (and a non-empty 'error-reason') usually indicates a connectivity or configuration problem. 'last-config-change' can be used to correlate such events with recent configuration changes, and 'last-error' with protocol-level errors reported by the cache server.
 
 # Security Considerations
 {: #security-considerations}
@@ -2319,7 +2319,7 @@ rpki-rtr:rpki-rtr/rpki-rtr:sessions/rpki-rtr:session/rpki-rtr:server-address
 rpki-rtr:rpki-rtr/rpki-rtr:sessions/rpki-rtr:session/rpki-rtr:server-port
 
        Points the connection at a non-RTR service: breaks the session or
-       enables a man-in-the-middle if the attacker listens on that port.
+       enables an on-path attack if the attacker listens on that port.
 
 rpki-rtr:rpki-rtr/rpki-rtr:sessions/rpki-rtr:session/rpki-rtr:local-address
 
@@ -2328,8 +2328,8 @@ rpki-rtr:rpki-rtr/rpki-rtr:sessions/rpki-rtr:session/rpki-rtr:local-address
 
 rpki-rtr:rpki-rtr/rpki-rtr:sessions/rpki-rtr:session/rpki-rtr:local-port
 
-       A fixed source port weakens TCP anti-spoofing; a used or
-       privileged port prevents the connection (DoS).
+       A fixed source port number weakens TCP anti-spoofing; a used or
+       privileged port number prevents the connection (DoS).
 
 rpki-rtr:rpki-rtr/rpki-rtr:sessions/rpki-rtr:session/rpki-rtr:enabled
 
@@ -2406,12 +2406,13 @@ rpki-rtr:rpki-rtr/rpki-rtr:sessions/rpki-rtr:session/rpki-rtr:protocol-data
 rpki-rtr:rpki-rtr/rpki-rtr:sessions/rpki-rtr:session/rpki-rtr:pdu-counters
 
        Reveals RTR protocol activity, which can expose partial or failed
-       synchronizations.
+       synchronizations. Such information may be misused to infer
+       reputation claims against an operator.
 
 rpki-rtr:rpki-rtr/rpki-rtr:sessions/rpki-rtr:session/rpki-rtr:error-pdu-counters
 
-       Reveals which protocol errors occur, which can be used to
-       calibrate forged PDUs.
+       Reveals which protocol errors occur, which can be used by
+       unauthorized entities to calibrate forged PDUs.
 
 rt:routing/rpki-table:vrp-tables/rpki-table:vrp-table
 
@@ -2422,6 +2423,8 @@ rt:routing/rpki-table:vrp-tables/rpki-table:vrp-table
 rt:routing/rpki-table:router-key-tables/rpki-table:router-key-table
 
        Exposes BGPsec keys and which ASes/routers are BGPsec-enabled.
+       Revealing such information to unauthorized entities may be misused
+       to mount attacks against these routers.
 
 rt:routing/rpki-table:aspa-tables/rpki-table:aspa-table
 
@@ -2502,6 +2505,10 @@ IANA is requested to add this note to the "iana-rpki-pdu" entry in the "YANG Mod
 > module. They must instead be added to the "rpki-rtr-pdu"
 >  registry.
 
+IANA is requested to add this note to the "rpki-rtr-pdu" registry:
+
+> When this registry is modified, the YANG module "iana-rpki-pdu" <https://www.iana.org/assignments/iana-rpki-pdu> must be updated as defined in RFC XXXX.
+
 When a value is added to the "rpki-rtr-pdu" registry, a new "enum" statement must be added to the "iana-rpki-pdu" YANG module. The "enum" statement, and the substatements thereof, should be defined as follows:
 
 - "enum": Replicates the description from the registry in lowercase with all spaces replaced with '-'.
@@ -2519,6 +2526,10 @@ IANA is requested to add this note to the "iana-rpki-error" entry in the "YANG M
 > New values must not be directly added to the "iana-rpki-error" YANG
 > module. They must instead be added to the "rpki-rtr-error"
 > registry.
+
+IANA is requested to add this note to the "rpki-rtr-error" registry:
+
+> When this registry is modified, the YANG module "iana-rpki-error" <https://www.iana.org/assignments/iana-rpki-error> must be updated as defined in RFC XXXX.
 
 When a value is added to the "rpki-rtr-error" registry, a new "enum" statement must be added to the "iana-rpki-error" YANG module. The "enum" statement, and the substatements thereof, should be defined as follows:
 
@@ -2554,7 +2565,6 @@ module iana-rpki-pdu {
      Tel: +1 310 301 5800
 
      <mailto:iana@iana.org>";
-
   description
     "This module is maintained by IANA and exposes the IANA
      'rpki-rtr-pdu' registry as the enumerated type rpki-pdu-type.
@@ -2578,13 +2588,12 @@ module iana-rpki-pdu {
 
      The latest version of this YANG module is available at
      <https://www.iana.org/assignments/rpki#rpki-rtr-pdu>.";
-
   reference
     "IANA rpki-rtr-pdu (https://www.iana.org/assignments/rpki)";
 
   revision 2026-11-25 {
     description
-      "Initial version.";
+      "Initial revision.";
     reference
       "RFC XXXX: A YANG Data Model for Resource Public Key
                  Infrastructure (RPKI) to Router Protocol";
@@ -2594,39 +2603,48 @@ module iana-rpki-pdu {
     type enumeration {
       enum serial-notify {
         value 0;
-        description "Serial Notify.";
+        description
+          "Serial Notify.";
       }
       enum serial-query {
         value 1;
-        description "Serial Query.";
+        description
+          "Serial Query.";
       }
       enum reset-query {
         value 2;
-        description "Reset Query.";
+        description
+          "Reset Query.";
       }
       enum cache-response {
         value 3;
-        description "Cache Response.";
+        description
+          "Cache Response.";
       }
       enum ipv4-prefix {
         value 4;
-        description "IPv4 Prefix.";
+        description
+          "IPv4 Prefix.";
       }
       enum ipv6-prefix {
         value 6;
-        description "IPv6 Prefix.";
+        description
+          "IPv6 Prefix.";
       }
       enum end-of-data {
         value 7;
-        description "End of Data.";
+        description
+          "End of Data.";
       }
       enum cache-reset {
         value 8;
-        description "Cache Reset.";
+        description
+          "Cache Reset.";
       }
       enum router-key {
         value 9;
-        description "Router Key.";
+        description
+          "Router Key.";
       }
       enum error-report {
         value 10;
@@ -2635,7 +2653,8 @@ module iana-rpki-pdu {
       }
       enum aspa {
         value 11;
-        description "ASPA.";
+        description
+          "ASPA.";
       }
     }
     description
@@ -2646,6 +2665,7 @@ module iana-rpki-pdu {
        Unassigned and reserved numbers are intentionally omitted.";
   }
 }
+
 ~~~
 {: sourcecode-markers="true" sourcecode-name="iana-rpki-pdu@2026-11-25.yang"}
 
@@ -2674,14 +2694,13 @@ module iana-rpki-error {
      Tel: +1 310 301 5800
 
      <mailto:iana@iana.org>";
-
   description
     "This module is maintained by IANA and exposes the IANA
      'rpki-rtr-error' registry as the enumerated type
      rpki-error-type.
 
      Copyright (c) 2026 IETF Trust and the persons
-     identified as authors of the code.  All rights reserved.
+     identified as authors of the code. All rights reserved.
 
      Redistribution and use in source and binary forms, with or
      without modification, is permitted pursuant to, and subject to
@@ -2699,13 +2718,12 @@ module iana-rpki-error {
 
      The latest version of this YANG module is available at
      <https://www.iana.org/assignments/rpki#rpki-rtr-error>.";
-
   reference
     "IANA rpki-rtr-error (https://www.iana.org/assignments/rpki)";
 
   revision 2026-11-25 {
     description
-      "Initial version.";
+      "Initial revision.";
     reference
       "RFC XXXX: A YANG Data Model for Resource Public Key
                  Infrastructure (RPKI) to Router Protocol";
@@ -2715,31 +2733,38 @@ module iana-rpki-error {
     type enumeration {
       enum corrupt-data {
         value 0;
-        description "Corrupt Data.";
+        description
+          "Corrupt Data.";
       }
       enum internal-error {
         value 1;
-        description "Internal Error.";
+        description
+          "Internal Error.";
       }
       enum no-data-available {
         value 2;
-        description "No Data Available.";
+        description
+          "No Data Available.";
       }
       enum invalid-request {
         value 3;
-        description "Invalid Request.";
+        description
+          "Invalid Request.";
       }
       enum unsupported-protocol-version {
         value 4;
-        description "Unsupported Protocol Version.";
+        description
+          "Unsupported Protocol Version.";
       }
       enum unsupported-pdu-type {
         value 5;
-        description "Unsupported PDU Type.";
+        description
+          "Unsupported PDU Type.";
       }
       enum withdrawal-unknown-record {
         value 6;
-        description "Withdrawal of Unknown Record.";
+        description
+          "Withdrawal of Unknown Record.";
       }
       enum duplicate-announcement-received {
         value 7;
@@ -2748,27 +2773,33 @@ module iana-rpki-error {
       }
       enum unexpected-protocol-version {
         value 8;
-        description "Unexpected Protocol Version.";
+        description
+          "Unexpected Protocol Version.";
       }
       enum aspa-provider-list-error {
         value 9;
-        description "ASPA Provider List Error.";
+        description
+          "ASPA Provider List Error.";
       }
       enum transport-failure {
         value 10;
-        description "Transport Failure.";
+        description
+          "Transport Failure.";
       }
       enum ordering-error {
         value 11;
-        description "Ordering Error.";
+        description
+          "Ordering Error.";
       }
       enum cache-restart {
         value 12;
-        description "Cache Restart.";
+        description
+          "Cache Restart.";
       }
       enum cache-shutdown {
         value 13;
-        description "Cache Shutdown.";
+        description
+          "Cache Shutdown.";
       }
     }
     description
@@ -2783,6 +2814,7 @@ module iana-rpki-error {
        Unassigned and reserved numbers are intentionally omitted.";
   }
 }
+
 ~~~
 {: sourcecode-markers="true" sourcecode-name="iana-rpki-error@2026-11-25.yang"}
 
@@ -2928,12 +2960,11 @@ module: ietf-rpki-table
     |  +--ro router-key-table* [name]
     |     +--ro name                     string
     |     +--ro ccr-routerkeystate-hash? ccr-hash {rpki-rtr:ccr}?
-    |     +--ro router-keys
-    |        +--ro router-key* [ski asn key source]
-    |           +--ro ski            subject-key-id
-    |           +--ro asn            inet:as-number
-    |           +--ro key            binary
-    |           +--ro source         union
+    |     +--ro router-key* [ski asn key source]
+    |        +--ro ski            subject-key-id
+    |        +--ro asn            inet:as-number
+    |        +--ro key            binary
+    |        +--ro source         union
     +--ro aspa-tables {rpki-rtr:aspa}?
        +--ro aspa-table* [name]
           +--ro name                       string
@@ -2941,7 +2972,7 @@ module: ietf-rpki-table
           +--ro aspa* [customer-asn source]
              +--ro customer-asn        inet:as-number
              +--ro source              union
-             +--ro provider-asn* [asn]
+             +--ro provider-asn*
                 +--ro asn     inet:as-number
 ~~~
 
@@ -3084,8 +3115,10 @@ The following example shows an XML snippet of the state data for an ASPA table, 
 # Acknowledgments
 {:numbered="false"}
 
-The authors would like to thank Job Snijders, Santosh Kolenchery, Ebben Xavier Aries, Tapasee Ratna Goutam, and Haiyang Zhang for their review and discussion of this document.
+The authors would like to thank Job Snijders, Santosh Kolenchery, Ebben Xavier Aries, Tapasee Ratna Goutam, Maria Matejka, and Haiyang Zhang for their review and discussion of this document.
 
 Thanks to Per Andersson for the Yangdoctors Early review.
 
 Thanks to Mohamed Boucadair for the AD review.
+
+Thanks to Italo Busi for the RTGDIR review and Joel Halpern for the GENART review.
